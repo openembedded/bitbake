@@ -273,7 +273,8 @@ def emit_func_python(func, o=sys.__stdout__, d = init()):
 def build_dependencies(key, keys, mod_funcs, shelldeps, varflagsexcl, ignored_vars, d, codeparsedata):
     def handle_contains(value, contains, exclusions, d):
         newvalue = []
-        if value:
+        # Booleans are included explicitly so False differs from unset/empty
+        if value or isinstance(value, bool):
             newvalue.append(str(value))
         for k in sorted(contains):
             if k in exclusions or k in ignored_vars:

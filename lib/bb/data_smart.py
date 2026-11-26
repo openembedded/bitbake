@@ -118,6 +118,8 @@ class VariableParse:
                 raise Exception("variable %s references itself!" % self.varname)
         var = self.d.getVarFlag(key, "_content")
         self.references.add(key)
+        if isinstance(var, bool):
+            return str(var)
         if var is not None:
             return var
         else:
@@ -860,6 +862,8 @@ class DataSmart(MutableMapping):
                 if match:
                     if value is None:
                         value = ""
+                    if isinstance(value, bool) or isinstance(r, bool):
+                        raise TypeError("Variable %s: :append cannot be combined with a boolean value" % var)
                     value = value + r
 
         if flag == "_content" and local_var is not None and ":prepend" in local_var and not parsing:
@@ -874,6 +878,8 @@ class DataSmart(MutableMapping):
                 if match:
                     if value is None:
                         value = ""
+                    if isinstance(value, bool) or isinstance(r, bool):
+                        raise TypeError("Variable %s: :prepend cannot be combined with a boolean value" % var)
                     value = r + value
 
         parser = None
@@ -895,6 +901,8 @@ class DataSmart(MutableMapping):
 
         if value and flag == "_content" and not parsing:
             if removes and parser:
+                if isinstance(parser.value, bool):
+                    raise TypeError("Variable %s: :remove cannot be used on a boolean value" % var)
                 expanded_removes = {}
                 for r in removes:
                     expanded_removes[r] = self.expand(r).split()
@@ -918,6 +926,16 @@ class DataSmart(MutableMapping):
             basevar = var.split(":")[0]
             if basevar in self.filters:
                 value = bb.filter.apply_filters(value, [self.filters[basevar],])
+                parser.value = value
+
+        # If we have a string of "True" or "False", promote to a real boolean
+        if value == "True":
+            value = True
+            if parser:
+                parser.value = value
+        elif value == "False":
+            value = False
+            if parser:
                 parser.value = value
 
         if parser and not noweakdefault:

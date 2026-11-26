@@ -1287,10 +1287,16 @@ def to_boolean(string, default=None):
     -  ``default``: default return value if the input ``string`` is ``None``,
        ``0``, ``False`` or an empty string.
 
+    If ``string`` is already a boolean (e.g. a variable assigned with an
+    unquoted ``True`` or ``False`` in metadata), it is returned unchanged.
+
     Returns ``True`` if the string is one of "y", "yes", "1", "true", ``False``
     if the string is one of "n", "no", "0", or "false". Return ``default`` if
     the input ``string`` is ``None``, ``0``, ``False`` or an empty string.
     """
+    if isinstance(string, bool):
+        return string
+
     if not string:
         return default
 

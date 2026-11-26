@@ -123,6 +123,19 @@ class DataNode(AstNode):
             data.setVarFlag(key, "export", 1, op = 'exported', **loginfo)
 
         op = "set"
+        isbool = isinstance(groupd["value"], bool)
+        if isbool:
+            for strop in ("append", "prepend", "postdot", "predot"):
+                if groupd.get(strop) is not None:
+                    raise bb.parse.ParseError("%s: the %s operator cannot be used with a boolean value" % (key, groupd[strop]), self.filename, self.lineno)
+            for strop in (":append", ":prepend", ":remove"):
+                if strop in key:
+                    raise bb.parse.ParseError("%s: %s cannot be used with a boolean value" % (key, strop), self.filename, self.lineno)
+        else:
+            for strop in ("append", "prepend", "postdot", "predot"):
+                if groupd.get(strop) is not None and isinstance(self.getFunc(key, data), bool):
+                    raise bb.parse.ParseError("%s: the %s operator cannot be used on a variable holding a boolean value" % (key, groupd[strop]), self.filename, self.lineno)
+
         if "ques" in groupd and groupd["ques"] is not None:
             val = self.getFunc(key, data)
             op = "set?"
