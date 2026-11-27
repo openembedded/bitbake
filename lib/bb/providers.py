@@ -160,9 +160,10 @@ def findPreferredProvider(pn, cfgData, dataCache, pkg_pn = None, item = None):
             for f in file_set:
                 pe, pv, pr = dataCache.pkg_pepvpr[f]
                 if preferredVersionMatch(pe, pv, pr, preferred_e, preferred_v, preferred_r):
-                    preferred_file = f
-                    preferred_ver = (pe, pv, pr)
-                    break
+                    # Several files may match (e.g. with a '%' wildcard), keep the highest version
+                    if preferred_file is None or utils.vercmp(preferred_ver, (pe, pv, pr)) < 0:
+                        preferred_file = f
+                        preferred_ver = (pe, pv, pr)
             if preferred_file:
                 break;
         if preferred_r:
