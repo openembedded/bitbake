@@ -105,13 +105,13 @@ class Wget(FetchMethod):
         if not ud.localfile:
             ud.localfile = ud.host + ud.path.replace("/", ".")
 
-        self.basecmd = shlex.split(d.getVar("FETCHCMD_wget") or "") or ['wget', '--tries=2', '--timeout=100']
+        ud.basecmd = shlex.split(d.getVar("FETCHCMD_wget") or "") or ['wget', '--tries=2', '--timeout=100']
 
         if ud.type == 'ftp' or ud.type == 'ftps':
-            self.basecmd.append("--passive-ftp")
+            ud.basecmd.append("--passive-ftp")
 
         if not self.check_certs(d):
-            self.basecmd.append("--no-check-certificate")
+            ud.basecmd.append("--no-check-certificate")
 
     def _runwget(self, ud, d, command, quiet, workdir=None):
 
@@ -125,7 +125,7 @@ class Wget(FetchMethod):
     def download(self, ud, d):
         """Fetch urls"""
 
-        fetchcmd = self.basecmd.copy()
+        fetchcmd = ud.basecmd.copy()
 
         wget2 = False
         version = subprocess.check_output(fetchcmd + ["--version"], text=True)
@@ -578,7 +578,7 @@ class Wget(FetchMethod):
         Run fetch checkstatus to get directory information
         """
         with tempfile.TemporaryDirectory(prefix="wget-index-") as workdir, tempfile.NamedTemporaryFile(dir=workdir, prefix="wget-listing-") as f:
-            fetchcmd = self.basecmd + ["--output-document=%s" % f.name, uri]
+            fetchcmd = ud.basecmd + ["--output-document=%s" % f.name, uri]
             try:
                 self._runwget(ud, d, fetchcmd, True, workdir=workdir)
                 fetchresult = f.read()
