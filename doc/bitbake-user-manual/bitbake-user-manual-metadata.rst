@@ -1052,6 +1052,9 @@ bitbake will treat that as direct value assignment in its configuration::
 
    SOMEVARIABLE = "somevalue"
 
+``addfragments`` can be called more than once with the same arguments.
+Fragments that have already been applied are not applied again.
+
 Locating Include Files
 ----------------------
 

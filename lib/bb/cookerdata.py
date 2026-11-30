@@ -228,6 +228,34 @@ def findTopdir():
 
     return os.path.abspath(os.getcwd())
 
+
+def check_fragment_recommendations(d):
+    """
+    Warn about recommended fragments which aren't enabled or opted out.
+
+    A fragment "<layer>/<name>" counts as enabled if <name>.conf from that
+    layer appears in BBINCLUDED. BBINCLUDED also lists files which were only
+    searched for along BBPATH, so the file has to exist too.
+    """
+    if d.getVar("_BB_SKIP_FRAGMENTS") == "1":
+        return
+    layerdata = d.getVar("layerdata", expand=False) or {}
+    included = [f for f in (d.getVar("BBINCLUDED") or "").split() if f.endswith(".conf")]
+
+    def is_enabled(fragment):
+        layer, _, name = fragment.partition("/")
+        if layer not in layerdata or not name:
+            return False
+        layerdir = os.path.abspath(layerdata[layer].path) + os.sep
+        suffix = os.sep + name + ".conf"
+        return any(f.startswith(layerdir) and f.endswith(suffix) and os.path.exists(f) for f in included)
+
+    optedout = set((d.getVar("LAYER_FRAGMENTS_OPTED_OUT") or "").split())
+    for layer in layerdata:
+        wanted = layerdata[layer].fragment_recommends_any - optedout
+        if wanted and not any(is_enabled(f) for f in wanted):
+            bb.warn("Layer %s recommends one of the fragments %s to be enabled but none are" % (layer, str(wanted)))
+
 @dataclasses.dataclass(repr=False)
 class Layer:
     path: str
@@ -679,6 +707,8 @@ class CookerDataBuilder(object):
             bb.event.register(var, data.getVar(var, False),  (data.getVarFlag(var, "eventmask") or "").split(), handlerfn, handlerln, data)
 
         data.setVar('BBINCLUDED',bb.parse.get_file_depends(data))
+
+        check_fragment_recommendations(data)
 
         return data, layerdata
 

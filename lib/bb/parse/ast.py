@@ -394,11 +394,11 @@ class AddFragmentsNode(AstNode):
         builtin_fragments = {f[0]:f[1] for f in [f.split(':') for f in data.getVar(self.builtin_fragments_variable).split()] }
 
         layerdata = data.getVar("layerdata", expand=False)
-        optedout = set((data.getVar("LAYER_FRAGMENTS_OPTED_OUT") or "").split())
-        for layer in layerdata:
-            wanted = layerdata[layer].fragment_recommends_any - optedout
-            if wanted and not (wanted & set(fragments)):
-                bb.warn("Layer %s recommends one of the fragments %s to be enabled but none are" % (layer, str(wanted)))
+
+        # addfragments can be called more than once, only apply fragments once
+        enabled = (data.getVar("_BB_FRAGMENTS_ENABLED") or "").split()
+        fragments = [f for f in fragments if f not in enabled]
+        data.setVar("_BB_FRAGMENTS_ENABLED", " ".join(enabled + fragments))
 
         if not fragments:
             return
