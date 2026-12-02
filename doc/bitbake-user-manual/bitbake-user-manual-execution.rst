@@ -244,6 +244,43 @@ in the cache and the recipe and class files have not changed, BitBake is
 able to use the cache. BitBake then reloads the cached information about
 the recipe instead of reparsing it from scratch.
 
+Dynamic Recipes and Append Files
+================================
+
+"Dynamic" recipes and bbappends are *always* located in the ``dynamic-recipes/``
+directory of a layer, located at the root of the layer. This directory can be
+used to add additional recipes and bbappends that should be parsed *if and only
+if* another layer is part of the currently enabled layers (part of :term:`BBLAYERS`).
+
+.. note::
+
+   Before BitBake version 2.22, this feature used to be called "dynamic
+   layers".
+
+The expected content of ``dynamic-recipes`` is to have one directory named after
+the layer name (:term:`LAYERNAME`) for which you need to include dynamic
+metadata.
+
+For example, the following ``example_0.1.bbappend`` file below only applies when
+the ``meta-bar`` layer is part of the enabled layers (in :term:`BBLAYERS`):
+
+.. code-block:: text
+
+   meta-foo/
+   ├── conf/
+   │   └── layer.conf
+   └── dynamic-recipes/
+       └── meta-bar/
+           └── example_0.1.bbappend
+
+The file organization of ``meta-bar/`` is up to the user. BitBake will
+recursively try to find recipes or append files in this directory.
+
+.. note::
+
+   The ``dynamic-recipes/`` directory cannot contain classes or configuration
+   files. Its content is limited to recipes or bbappends.
+
 .. _bb-bitbake-providers:
 
 Providers
