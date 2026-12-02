@@ -1317,6 +1317,13 @@ overview of their function and contents.
       ":ref:`bitbake-user-manual/bitbake-user-manual-metadata:\`\`inherit\`\` configuration directive`"
       section.
 
+   :term:`LAYERSERIES_CORENAMES`
+      The :term:`LAYERSERIES_CORENAMES` variable sets a list of versions the
+      other layers enabled in the build should be compatible with. Only one
+      layer should set this variable.
+
+      In OpenEmbedded, the ``openembedded-core`` layer sets this variable.
+
    :term:`LAYERDEPENDS`
       Lists the layers, separated by spaces, upon which this recipe
       depends. Optionally, you can specify a specific layer version for a
