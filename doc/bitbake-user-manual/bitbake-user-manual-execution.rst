@@ -281,6 +281,69 @@ recursively try to find recipes or append files in this directory.
    The ``dynamic-recipes/`` directory cannot contain classes or configuration
    files. Its content is limited to recipes or bbappends.
 
+Parsing Order And Priorities
+============================
+
+Layers are parsed by BitBake using the :term:`BBLAYERS` variable. The
+:term:`BBLAYERS` variable contains a list of paths pointing to the currently
+enabled layers. BitBake uses the value of this variable to construct the
+:term:`BBPATH` variable: a colon-separated list of paths that is crucial to
+understand how assignments and file inclusion priorities work with BitBake.
+
+The principle is that a layer is prioritized compared to all the layers it
+depends on. If two or more layers have exactly the same list of dependencies,
+then they are alphabetically ordered, and the last one is prioritized.
+
+For example, in the following graph:
+
+.. figure:: svg/layer-dependencies-1.*
+   :align: center
+   :width: 70%
+
+The ``meta-custom-1`` and ``meta-custom-2`` layers both depend on
+``openembedded-core``, they have the same dependencies, so the resulting
+:term:`BBPATH` will contain the layer paths in this order:
+
+.. code-block:: text
+
+   /path/to/meta-custom-2:/path/to/meta-custom-1:/path/to/openembedded-core
+
+.. note::
+
+   :term:`BBPATH` is iterated from left to right.
+
+In this context, the ``meta-custom-2`` layer always wins in the following situations:
+
+-  Both layers provide the same machine or distro configuration file.
+
+-  Both layers provide the same recipe with the same version (unless one of them
+   sets a higher :term:`DEFAULT_PREFERENCE` than the other, or
+   :term:`PREFERRED_VERSION` selects a specific version for the recipe).
+
+-  Both layers provide the same class.
+
+If, however, we now change the dependency graph to:
+
+.. figure:: svg/layer-dependencies-2.*
+   :align: center
+   :width: 100%
+
+Here, we added the information that ``meta-custom-1`` depends on
+``meta-custom-2`` (both still depend on ``openembedded-core``). Therefore
+``meta-custom-1`` is now prioritized over ``meta-custom-2`` and
+``openembedded-core``, because it depends on both. :term:`BBPATH` will now
+contain the layer paths in this order:
+
+.. code-block:: text
+
+   /path/to/meta-custom-1:/path/to/meta-custom-2:/path/to/openembedded-core
+
+This sort method is called :wikipedia:`topological sorting
+<Topological_sorting>`, and is explained in the Python official documentation
+for the `graphlib.TopologicalSorter
+<https://docs.python.org/3/library/graphlib.html#graphlib.TopologicalSorter>`__
+class, which BitBake uses internally.
+
 .. _bb-bitbake-providers:
 
 Providers
