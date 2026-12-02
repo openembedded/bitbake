@@ -22,6 +22,7 @@ import dataclasses
 import subprocess
 import pickle
 import shlex
+import shutil
 import weakref
 import bb.utils
 import bb.checksum
@@ -1597,7 +1598,12 @@ class FetchMethod(object):
                 except ValueError as exc:
                     bb.fatal("Invalid value for 'dos' parameter for %s: %s" %
                              (file, urldata.parm.get('dos')))
-                cmd = ['unzip', '-q', '-o']
+                # Prefer libarchive's bsdunzip, fall back to unzip
+                if shutil.which("bsdunzip"):
+                    cmd = ["bsdunzip"]
+                else:
+                    cmd = ["unzip"]
+                cmd += ['-q', '-o']
                 if dos:
                     cmd.append('-a')
                 cmd.append(file)
