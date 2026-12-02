@@ -181,32 +181,42 @@ execution environment.
 Locating and Parsing Recipes
 ============================
 
-During the configuration phase, BitBake will have set
-:term:`BBFILES`. BitBake now uses it to construct a
-list of recipes to parse, along with any append files (``.bbappend``) to
-apply. :term:`BBFILES` is a space-separated list of available files and
-supports wildcards. An example would be::
+When parsing, BitBake will expect recipes and append files
+(``.bbappend``) to be found in directories matching the following pattern:
 
-  BBFILES = "/path/to/bbfiles/*.bb /path/to/appends/*.bbappend"
+.. code-block:: text
 
-BitBake parses each
-recipe and append file located with :term:`BBFILES` and stores the values of
+   recipes-*/*/<recipe name>_<recipe version>.bb[append]
+
+An example:
+
+.. code-block:: text
+
+   meta-foo/
+   ├── conf/
+   │   └── layer.conf
+   └── recipes-example/
+       └── example/
+           └── example_0.1.bb
+
+BitBake parses each recipe and append file it finds and stores the values of
 various variables into the :term:`datastore`.
-
-.. note::
-
-   Append files are applied in the order they are encountered in BBFILES.
 
 For each file, a fresh copy of the base configuration is made, then the
 recipe is parsed line by line. Any inherit statements cause BitBake to
 find and then parse class files (``.bbclass``) using
-:term:`BBPATH` as the search path. Finally, BitBake
-parses in order any append files found in :term:`BBFILES`.
+:term:`BBPATH` as the search path. Finally, BitBake parses any append files
+found.
+
+.. note::
+
+   The order in which append files are applied is detailed in the
+   :ref:`bitbake-user-manual/bitbake-user-manual-execution:Parsing Order
+   And Priorities` section below.
 
 One common convention is to use the recipe filename to define pieces of
 metadata. For example, in ``bitbake.conf`` the recipe name and version
-are used to set the variables :term:`PN` and
-:term:`PV`::
+are used to set the variables :term:`PN` and :term:`PV`::
 
    PN = "${@bb.parse.vars_from_file(d.getVar('FILE', False),d)[0] or 'defaultpkgname'}"
    PV = "${@bb.parse.vars_from_file(d.getVar('FILE', False),d)[1] or '1.0'}"
@@ -233,25 +243,6 @@ then checking if the checksum matches. If that checksum matches what is
 in the cache and the recipe and class files have not changed, BitBake is
 able to use the cache. BitBake then reloads the cached information about
 the recipe instead of reparsing it from scratch.
-
-Recipe file collections exist to allow the user to have multiple
-repositories of ``.bb`` files that contain the same exact package. For
-example, one could easily use them to make one's own local copy of an
-upstream repository, but with custom modifications that one does not
-want upstream. Here is an example::
-
-  BBFILES = "/stuff/openembedded/*/*.bb /stuff/openembedded.modified/*/*.bb"
-  BBFILE_COLLECTIONS = "upstream local"
-  BBFILE_PATTERN_upstream = "^/stuff/openembedded/"
-  BBFILE_PATTERN_local = "^/stuff/openembedded.modified/"
-  BBFILE_PRIORITY_upstream = "5"
-  BBFILE_PRIORITY_local = "10"
-
-.. note::
-
-   The layers mechanism is now the preferred method of collecting code.
-   While the collections code remains, its main use is to set layer
-   priorities and to deal with overlap (conflicts) between layers.
 
 .. _bb-bitbake-providers:
 
