@@ -14,15 +14,13 @@ BitBake build tools.
 
 import os, re
 import logging
-import urllib.request, urllib.parse, urllib.error
+import urllib.parse
 if 'git' not in urllib.parse.uses_netloc:
     urllib.parse.uses_netloc.append('git')
-import operator
 import collections
 import dataclasses
 import subprocess
 import pickle
-import errno
 import shlex
 import weakref
 import bb.utils
