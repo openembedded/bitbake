@@ -2360,3 +2360,10 @@ def split_file_checksums(filelist):
             words.append("")
         return words
     return _file_checksums_regex.split(filelist)
+
+def try_autocomplete(parser):
+    try:
+        import argcomplete
+        argcomplete.autocomplete(parser)
+    except ImportError:
+        pass
