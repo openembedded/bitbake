@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# PYTHON_ARGCOMPLETE_OK
 
 #
 # SPDX-License-Identifier: GPL-2.0-only
@@ -29,6 +30,7 @@ sys.path[0:0] = [os.path.join(os.path.dirname(bindir), 'lib')]
 import bb.msg  # noqa: E402
 import bb.fetch  # noqa: E402
 import bb.process  # noqa: E402
+import bb.utils  # noqa: E402
 from bb import __version__ as libbb_version # noqa: E402
 
 if __name__ == "__main__":
@@ -1403,6 +1405,8 @@ def main():
                                                           help="Unset a setting, e.g. 'bitbake-setup settings unset default registry' would revert to the registry setting in a global settings file")
     parser_settings_unset.add_argument("section", metavar="<section>", help="Section in a settings file, typically 'default'")
     parser_settings_unset.add_argument("setting", metavar="<setting>", help="The setting to remove")
+
+    bb.utils.try_autocomplete(parser)
 
     args = parser.parse_args()
 
