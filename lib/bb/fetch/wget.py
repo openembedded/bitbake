@@ -689,7 +689,7 @@ class Wget(FetchMethod):
     def _init_regexes(self, package, ud, d):
         """
         Match as many patterns as possible such as:
-                gnome-common-2.20.0.tar.gz (most common format)
+                gnome-common-2.21.0.tar.gz (most common format)
                 gtk+-2.90.1.tar.gz
                 xf86-input-synaptics-12.6.9.tar.gz
                 dri2proto-2.3.tar.gz
