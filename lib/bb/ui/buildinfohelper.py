@@ -1316,7 +1316,7 @@ class BuildInfoHelper(object):
 
         if 'taskflags' in vars(event):
             # with TaskStarted, we get even more information
-            if 'python' in event.taskflags.keys() and event.taskflags['python'] == '1':
+            if event.taskflags.get('python') is True:
                 task_information['script_type'] = Task.CODING_PYTHON
             else:
                 task_information['script_type'] = Task.CODING_SHELL

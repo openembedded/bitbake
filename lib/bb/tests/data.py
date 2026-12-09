@@ -226,6 +226,23 @@ class TestGetBool(unittest.TestCase):
         e = pickle.loads(pickle.dumps(bb.data_smart.BoolValueError("V", "1")))
         self.assertEqual((e.varname, e.value, str(e)), ("V", "1", "Variable V should hold a boolean value and must be set to True or False, it is set to '1'"))
 
+class TestFlagNamespace(unittest.TestCase):
+    def test_emit_with_option_flags(self):
+        # PACKAGECONFIG uses flag names such as "python" for its options,
+        # which are not the boolean python function flag
+        import io
+        d = bb.data.init()
+        d.setVar("PACKAGECONFIG", "foo")
+        d.setVarFlag("PACKAGECONFIG", "python", "--enable-python,--disable-python,python3")
+        d.setVar("do_shell", "echo hi")
+        d.setVarFlag("do_shell", "func", True)
+        o = io.StringIO()
+        bb.data.emit_env(o, d, True)
+        self.assertIn('PACKAGECONFIG="foo"', o.getvalue())
+        o = io.StringIO()
+        bb.data.emit_func("do_shell", o, d)
+        self.assertIn("do_shell() {", o.getvalue())
+
 class TestNestedExpansions(unittest.TestCase):
     def setUp(self):
         self.d = bb.data.init()
@@ -710,13 +727,13 @@ class EmitVar(unittest.TestCase):
         self.d.setVar("foo", "value of foo")
 
         self.d.setVar("foo_exported", "value of foo_exported")
-        self.d.setVarFlag("foo_exported", "export", "1")
+        self.d.setVarFlag("foo_exported", "export", True)
 
         self.d.setVar("foo_unexported", "value of foo_unexported")
-        self.d.setVarFlag("foo_unexported", "unexport", "1")
+        self.d.setVarFlag("foo_unexported", "unexport", True)
 
         self.d.setVar("test_func", "echo test_func_l1\necho test_func_l2")
-        self.d.setVarFlag("test_func", "func", "1")
+        self.d.setVarFlag("test_func", "func", True)
 
         self.d.setVar("bad_chars", 'a"b\nc`d\ne$f')
 
@@ -815,7 +832,7 @@ class ExportedVars(unittest.TestCase):
         # has to be the one from the call, not from the read.
         d = bb.data.init()
         d.setVar("TESTVAR", "${@os.environ.get('BB_TEST_EXPORT', 'gone')}")
-        d.setVarFlag("TESTVAR", "export", "1")
+        d.setVarFlag("TESTVAR", "export", True)
 
         with bb.utils.environment(BB_TEST_EXPORT="present"):
             exported = bb.data.exported_vars(d)
@@ -827,9 +844,9 @@ class ExportedVars(unittest.TestCase):
         # The warning belongs to the call, not to a later iteration.
         d = bb.data.init()
         d.setVar("TESTVAR", "value")
-        d.setVarFlag("TESTVAR", "export", "1")
+        d.setVarFlag("TESTVAR", "export", True)
         d.setVar("TESTBROKEN", "${@int('not a number')}")
-        d.setVarFlag("TESTBROKEN", "export", "1")
+        d.setVarFlag("TESTBROKEN", "export", True)
 
         with LogRecord() as logs:
             exported = bb.data.exported_vars(d)
