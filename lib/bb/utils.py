@@ -856,8 +856,7 @@ def build_environment(d):
     """
     import bb.data
     for var in bb.data.keys(d):
-        export = d.getVarFlag(var, "export", False)
-        if export:
+        if d.getBoolFlag(var, "export", False):
             os.environ[var] = d.getVar(var) or ""
 
 def _check_unsafe_delete_path(path):

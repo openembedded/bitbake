@@ -625,7 +625,7 @@ You can also remove the BB_HASHSERVE_UPSTREAM setting, but this may result in si
 
         # emit the metadata which isn't valid shell
         for e in sorted(envdata.keys()):
-            if envdata.getVarFlag(e, 'func', False) and envdata.getVarFlag(e, 'python', False):
+            if envdata.getBoolFlag(e, 'func', False) and envdata.getBoolFlag(e, 'python', False):
                 logger.plain("\npython %s () {\n%s}\n", e, envdata.getVar(e, False))
 
         if not orig_tracking:

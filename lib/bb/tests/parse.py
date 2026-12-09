@@ -403,10 +403,10 @@ EXPORT_FUNCTIONS do_compile do_compilepython
 
     def test_parse_export_functions(self):
         def check_function_flags(d):
-            self.assertEqual(d.getVarFlag("do_compile", "func"), 1)
-            self.assertEqual(d.getVarFlag("do_compilepython", "func"), 1)
+            self.assertIs(d.getVarFlag("do_compile", "func"), True)
+            self.assertIs(d.getVarFlag("do_compilepython", "func"), True)
             self.assertEqual(d.getVarFlag("do_compile", "python"), None)
-            self.assertEqual(d.getVarFlag("do_compilepython", "python"), "1")
+            self.assertIs(d.getVarFlag("do_compilepython", "python"), True)
 
         with tempfile.TemporaryDirectory() as tempdir:
             self.d.setVar("__bbclasstype", "recipe")
