@@ -27,7 +27,7 @@ import shutil
 
 logger = logging.getLogger("BitBake.Cache")
 
-__cache_version__ = "157"
+__cache_version__ = "158"
 
 def getCacheFile(path, filename, mc, data_hash):
     mcspec = ''
