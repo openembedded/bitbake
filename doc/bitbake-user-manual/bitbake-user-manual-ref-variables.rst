@@ -335,10 +335,10 @@ overview of their function and contents.
       For performance reasons, creating and placing tarballs of the Git
       repositories is not the default action by BitBake. ::
 
-         BB_GENERATE_MIRROR_TARBALLS = "1"
+         BB_GENERATE_MIRROR_TARBALLS = True
 
    :term:`BB_GENERATE_SHALLOW_TARBALLS`
-      Setting this variable to "1" when :term:`BB_GIT_SHALLOW` is also set to
+      Setting this variable to True when :term:`BB_GIT_SHALLOW` is also set to
       "1" causes bitbake to generate shallow mirror tarballs when fetching git
       repositories. The number of commits included in the shallow mirror
       tarballs is controlled by :term:`BB_GIT_SHALLOW_DEPTH`.
@@ -400,7 +400,7 @@ overview of their function and contents.
 
          # This defaults to enabled if both BB_GIT_SHALLOW and
          # BB_GENERATE_MIRROR_TARBALLS are enabled
-         BB_GENERATE_SHALLOW_TARBALLS ?= "1"
+         BB_GENERATE_SHALLOW_TARBALLS ?= True
 
    :term:`BB_GIT_SHALLOW_DEPTH`
       When used with :term:`BB_GENERATE_SHALLOW_TARBALLS`, this variable sets
@@ -1418,7 +1418,7 @@ overview of their function and contents.
       In the above example, the fetcher will try to find a mirror tarball in the
       ``/mirrors/openembedded`` directory. The name of this tarball should follow
       the name of the tarball created by BitBake (for Git repositories,
-      the :term:`BB_GENERATE_MIRROR_TARBALLS` variable must be set to "1" to
+      the :term:`BB_GENERATE_MIRROR_TARBALLS` variable must be set to True to
       generate them).
 
       If we take ``git://git.openembedded.org/project/repo.git`` as an example,

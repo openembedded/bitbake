@@ -251,9 +251,9 @@ class Git(FetchMethod):
 
         ud.basecmd = shlex.split(ud.basecmd)
 
-        write_tarballs = d.getVar("BB_GENERATE_MIRROR_TARBALLS") or "0"
-        ud.write_tarballs = write_tarballs != "0" or ud.rebaseable
-        ud.write_shallow_tarballs = (d.getVar("BB_GENERATE_SHALLOW_TARBALLS") or write_tarballs) != "0"
+        write_tarballs = d.getBool("BB_GENERATE_MIRROR_TARBALLS")
+        ud.write_tarballs = write_tarballs or ud.rebaseable
+        ud.write_shallow_tarballs = d.getBool("BB_GENERATE_SHALLOW_TARBALLS", default=write_tarballs)
 
         ud.setup_revisions(d)
 
