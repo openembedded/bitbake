@@ -770,7 +770,7 @@ def _exec_task(fn, task, d, quieterr):
 
     event.fire(TaskSucceeded(task, fn, logfn, localdata), localdata)
 
-    if not localdata.getVarFlag(task, 'nostamp', False) and not localdata.getVarFlag(task, 'selfstamp', False):
+    if not localdata.getBoolFlag(task, 'nostamp', False) and not localdata.getBoolFlag(task, 'selfstamp', False):
         make_stamp(task, localdata)
 
     return 0
@@ -912,13 +912,13 @@ def add_tasks(tasklist, d):
             if not name in task_deps:
                 task_deps[name] = {}
             if name in flags:
-                deptask = d.expand(flags[name])
                 if name in ['noexec', 'fakeroot', 'nostamp']:
-                    if deptask != '1':
-                        bb.warn("In a future version of BitBake, setting the '{}' flag to something other than '1' "
-                                "will result in the flag not being set. See YP bug #13808.".format(name))
-
-                task_deps[name][task] = deptask
+                    # Boolean flags are only recorded when True so that
+                    # checking for the task in task_deps[name] works
+                    if d.getBoolFlag(task, name):
+                        task_deps[name][task] = True
+                else:
+                    task_deps[name][task] = d.expand(flags[name])
         getTask('mcdepends')
         getTask('depends')
         getTask('rdepends')

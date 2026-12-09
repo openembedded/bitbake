@@ -479,7 +479,7 @@ python do_build() {
 }
 addtask build
 do_build[dirs] = "${B}"
-do_build[nostamp] = "1"
+do_build[nostamp] = True
 do_build[deptask] = "do_build"
 """
 

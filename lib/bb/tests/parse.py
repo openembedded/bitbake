@@ -352,6 +352,33 @@ OVERRIDES = "testoverride"
                     with self.assertRaises(bb.parse.ParseError):
                         bb.parse.handle(f.name, self.d)['']
 
+    boolean_task_flags = """
+do_a() {
+    :
+}
+do_b() {
+    :
+}
+addtask a
+addtask b
+do_a[noexec] = True
+do_a[nostamp] = True
+do_b[noexec] = False
+"""
+    def test_parse_boolean_task_flags(self):
+        # (AI-generated, Claude Opus 5.5)
+        # Parsing a recipe runs bb.build.add_tasks(), which populates _task_deps
+        with self.parsehelper(self.boolean_task_flags) as f:
+            d = bb.parse.handle(f.name, self.d)['']
+        task_deps = d.getVar('_task_deps', False)
+        self.assertEqual(task_deps['noexec'], {'do_a': True})
+        self.assertEqual(task_deps['nostamp'], {'do_a': True})
+        self.assertIs(d.getBoolFlag('do_a', 'task'), True)
+
+        with self.parsehelper(self.boolean_task_flags.replace("do_b[noexec] = False", 'do_b[noexec] = "1"')) as f:
+            with self.assertRaises(bb.data_smart.BoolValueError):
+                bb.parse.handle(f.name, self.d)
+
     def test_parse_boolean_values_override_append_rejected(self):
         for content in ('A = True\nA:append = " x"\n', 'A = True\nA:prepend = "x "\n',
                         'A = True\nA:remove = "x"\n'):

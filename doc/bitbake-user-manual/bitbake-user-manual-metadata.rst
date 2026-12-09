@@ -1603,7 +1603,7 @@ Additionally, the ``do_printdate`` task becomes dependent upon the
    :ref:`[nostamp] <bitbake-user-manual/bitbake-user-manual-metadata:Variable Flags>`
    variable flag, as follows::
 
-      do_printdate[nostamp] = "1"
+      do_printdate[nostamp] = True
 
    You can also explicitly run the task and provide the
    -f option as follows::
@@ -1667,7 +1667,7 @@ If you want dependencies such as these to remain intact, use the
 ``[noexec]`` varflag to disable the task instead of using the
 ``deltask`` command to delete it::
 
-   do_b[noexec] = "1"
+   do_b[noexec] = True
 
 Passing Information Into the Build Task Environment
 ---------------------------------------------------
@@ -1789,7 +1789,7 @@ functionality of the task:
    released. You can use this variable flag to accomplish mutual
    exclusion.
 
--  ``[network]``: When set to "1", allows a task to access the network. By
+-  ``[network]``: When set to ``True``, allows a task to access the network. By
    default, only the ``do_fetch`` task is granted network access. Recipes
    shouldn't access the network outside of ``do_fetch`` as it usually
    undermines fetcher source mirroring, image and licence manifests, software
@@ -1798,12 +1798,12 @@ functionality of the task:
    which prevents executables from gaining privileges through
    file capabilities.
 
--  ``[noexec]``: When set to "1", marks the task as being empty, with
+-  ``[noexec]``: When set to ``True``, marks the task as being empty, with
    no execution required. You can use the ``[noexec]`` flag to set up
    tasks as dependency placeholders, or to disable tasks defined
    elsewhere that are not needed in a particular recipe.
 
--  ``[nostamp]``: When set to "1", tells BitBake to not generate a
+-  ``[nostamp]``: When set to ``True``, tells BitBake to not generate a
    stamp file for a task, which implies the task should always be
    executed.
 
