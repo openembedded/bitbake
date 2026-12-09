@@ -167,6 +167,17 @@ class DataExpansions(unittest.TestCase):
         keys = list(newd.keys())
         self.assertCountEqual(keys, ['value_of_foo', 'foo'])
 
+class TestBoolStrings(unittest.TestCase):
+    def test_bool_strings_cached(self):
+        # Check "True"/"False" are returned as booleans, including when
+        # from the expansion cache
+        d = bb.data.init()
+        d.setVar("T", "${@'True'}")
+        d.setVarFlag("T", "f", "False")
+        for _ in range(2):
+            self.assertIs(d.getVar("T"), True)
+            self.assertIs(d.getVarFlag("T", "f"), False)
+
 class TestNestedExpansions(unittest.TestCase):
     def setUp(self):
         self.d = bb.data.init()
