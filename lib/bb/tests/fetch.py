@@ -636,7 +636,7 @@ class TarballNamingTest(FetcherTest):
         self.mirror_url = "git://git.openembedded.org/bitbake-contrib.git;protocol=https;branch=master"
         self.mirror_tarball = "git2_git.openembedded.org.bitbake-contrib.git.tar.gz"
 
-        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', '1')
+        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', True)
         self.d.setVar('SRCREV', '82ea737a0b42a8b53e11c9cde141e9e9c0bd8c40')
 
     def setup_mirror_rewrite(self):
@@ -671,7 +671,7 @@ class GitShallowTarballNamingTest(FetcherTest):
         self.mirror_tarball = "gitshallow_git.openembedded.org.bitbake-contrib.git_82ea737-1_master.tar.gz"
 
         self.d.setVar('BB_GIT_SHALLOW', '1')
-        self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', '1')
+        self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', True)
         self.d.setVar('SRCREV', '82ea737a0b42a8b53e11c9cde141e9e9c0bd8c40')
 
     def setup_mirror_rewrite(self):
@@ -703,7 +703,7 @@ class CleanTarballTest(FetcherTest):
         self.recipe_url = "git://git.openembedded.org/bitbake;protocol=https;branch=master"
         self.recipe_tarball = "git2_git.openembedded.org.bitbake.tar.gz"
 
-        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', '1')
+        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', True)
         self.d.setVar('SRCREV', '82ea737a0b42a8b53e11c9cde141e9e9c0bd8c40')
 
     @skipIfNoNetwork()
@@ -1143,7 +1143,7 @@ class FetcherNetworkTest(FetcherTest):
                                 cwd=os.path.join(self.unpackdir, 'git')).strip()
             self.assertEqual(revision, "270a05b0b4ba0959fe0624d2a4885d7b70426da5")
 
-        self.d.setVar("BB_GENERATE_MIRROR_TARBALLS", "1")
+        self.d.setVar("BB_GENERATE_MIRROR_TARBALLS", True)
         self.d.setVar("SRCREV", "270a05b0b4ba0959fe0624d2a4885d7b70426da5")
         fetcher = bb.fetch.Fetch([url1], self.d)
         fetcher.download()
@@ -2013,8 +2013,8 @@ class GitShallowTest(FetcherTest):
         self.d.setVar('AUTOREV', '${@bb.fetch.get_autorev(d)}')
 
         self.d.setVar('BB_GIT_SHALLOW', '1')
-        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', '0')
-        self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', '1')
+        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', False)
+        self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', True)
         self.d.setVar("__BBSRCREV_SEEN", "1")
 
     def assertRefs(self, expected_refs, cwd=None):
@@ -2543,7 +2543,7 @@ class GitShallowTest(FetcherTest):
         self.d.setVar("DL_DIR", self.dldir)
         self.d.setVar('BB_FETCH_PREMIRRORONLY', '1')
         self.d.setVar('BB_NO_NETWORK', '1')
-        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', '0')
+        self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', False)
         self.d.setVar("PREMIRRORS", "git://.*/.* git://{0};protocol=file".format(premirror + "/git2/" + ud.host + ud.path.replace("/", ".")))
         fetcher = self.fetch_and_unpack(url)
 
@@ -4033,14 +4033,14 @@ class FetchPremirroronlyMercurialTest(FetcherTest):
         """
         Ask bitbake to download repo and prepare mirror tarball for us
         """
-        self.d.setVar("BB_GENERATE_MIRROR_TARBALLS", "1")
+        self.d.setVar("BB_GENERATE_MIRROR_TARBALLS", True)
         fetcher = bb.fetch.Fetch([self.recipe_url], self.d)
         fetcher.download()
         mirrorfile = os.path.join(self.d.getVar("DL_DIR"), self.mirrorname)
         self.assertTrue(os.path.exists(mirrorfile), "Mirror tarball {} has not been created".format(mirrorfile))
         ## moving tarball to mirror directory
         os.rename(mirrorfile, os.path.join(self.mirrordir, self.mirrorname))
-        self.d.setVar("BB_GENERATE_MIRROR_TARBALLS", "0")
+        self.d.setVar("BB_GENERATE_MIRROR_TARBALLS", False)
 
 
     @skipIfNoNetwork()
@@ -4763,7 +4763,7 @@ class GitUnpackUpdateTest(FetcherTest):
         must mention 'shallow clone' so callers can distinguish this case.
         """
         self.d.setVar('BB_GIT_SHALLOW', '1')
-        self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', '1')
+        self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', True)
 
         # First fetch at initial revision
         fetcher = bb.fetch.Fetch([self.d.getVar('SRC_URI')], self.d)
