@@ -2199,6 +2199,10 @@ access. Here is a list of available operations:
    * - ``d.getVar("X", expand)``
      - Returns the value of variable "X". Using "expand=True" expands the
        value. Returns "None" if the variable "X" does not exist.
+   * - ``d.getBool("X", expand, default=False)``
+     - Returns the value of variable "X", which must be ``True`` or ``False``.
+       Returns ``default`` if the variable "X" does not exist and raises an
+       error if it is set to any other value.
    * - ``d.setVar("X", "value")``
      - Sets the variable "X" to "value"
    * - ``d.appendVar("X", "value")``
@@ -2217,6 +2221,10 @@ access. Here is a list of available operations:
      - Returns the value of variable "X". Using "expand=True" expands the
        value. Returns "None" if either the variable "X" or the named flag does
        not exist.
+   * - ``d.getBoolFlag("X", flag, expand, default=False)``
+     - Returns the value of the named flag of variable "X", which must be
+       ``True`` or ``False``. Returns ``default`` if the flag does not exist
+       and raises an error if it is set to any other value.
    * - ``d.setVarFlag("X", flag, "value")``
      - Sets the named flag for variable "X" to "value".
    * - ``d.appendVarFlag("X", flag, "value")``

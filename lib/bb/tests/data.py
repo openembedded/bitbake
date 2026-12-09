@@ -177,6 +177,54 @@ class TestBoolStrings(unittest.TestCase):
         for _ in range(2):
             self.assertIs(d.getVar("T"), True)
             self.assertIs(d.getVarFlag("T", "f"), False)
+class TestGetBool(unittest.TestCase):
+    def setUp(self):
+        self.d = bb.data.init()
+
+    def test_bool_values(self):
+        self.d.setVar("T", True)
+        self.d.setVar("F", False)
+        self.assertIs(self.d.getBool("T"), True)
+        self.assertIs(self.d.getBool("F"), False)
+
+    def test_bool_strings(self):
+        self.d.setVar("T", "True")
+        self.d.setVar("F", "False")
+        self.d.setVar("REF", "${T}")
+        self.assertIs(self.d.getBool("T"), True)
+        self.assertIs(self.d.getBool("F"), False)
+        self.assertIs(self.d.getBool("REF"), True)
+
+    def test_unset(self):
+        self.assertIs(self.d.getBool("UNSET"), False)
+        self.assertIs(self.d.getBool("UNSET", default=True), True)
+        self.d.setVar("F", False)
+        self.assertIs(self.d.getBool("F", default=True), False)
+
+    def test_invalid_values(self):
+        for value in ("1", "0", "", "true", "yes", "True x"):
+            with self.subTest(value=value):
+                self.d.setVar("V", value)
+                with self.assertRaises(bb.data_smart.BoolValueError) as cm:
+                    self.d.getBool("V")
+                self.assertIn("Variable V should hold a boolean value and must be set to True or False", str(cm.exception))
+
+    def test_flags(self):
+        self.d.setVarFlag("V", "t", True)
+        self.d.setVarFlag("V", "f", "False")
+        self.d.setVarFlag("V", "bad", "1")
+        self.assertIs(self.d.getBoolFlag("V", "t"), True)
+        self.assertIs(self.d.getBoolFlag("V", "f"), False)
+        self.assertIs(self.d.getBoolFlag("V", "unset"), False)
+        self.assertIs(self.d.getBoolFlag("V", "unset", default=True), True)
+        with self.assertRaises(bb.data_smart.BoolValueError) as cm:
+            self.d.getBoolFlag("V", "bad")
+        self.assertIn("Variable V[bad] should hold a boolean value and must be set to True or False", str(cm.exception))
+
+    def test_error_pickles(self):
+        import pickle
+        e = pickle.loads(pickle.dumps(bb.data_smart.BoolValueError("V", "1")))
+        self.assertEqual((e.varname, e.value, str(e)), ("V", "1", "Variable V should hold a boolean value and must be set to True or False, it is set to '1'"))
 
 class TestNestedExpansions(unittest.TestCase):
     def setUp(self):
