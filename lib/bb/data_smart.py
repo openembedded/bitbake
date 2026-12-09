@@ -180,6 +180,16 @@ class DataContext(dict):
         else:
             return value
 
+class BoolValueError(ValueError):
+    """A variable read with getBool() was not set to True or False"""
+    def __init__(self, varname, value):
+        self.varname = varname
+        self.value = value
+        super().__init__("Variable %s should hold a boolean value and must be set to True or False, it is set to %s" % (varname, repr(value)))
+
+    def __reduce__(self):
+        return (BoolValueError, (self.varname, self.value))
+
 class ExpansionError(Exception):
     def __init__(self, varname, expression, exception):
         self.expression = expression
@@ -667,6 +677,29 @@ class DataSmart(MutableMapping):
 
     def getVar(self, var, expand=True, noweakdefault=False, parsing=False):
         return self.getVarFlag(var, "_content", expand, noweakdefault, parsing)
+
+    def getBool(self, var, expand=True, default=False):
+        """
+        Return the value of a variable which is expected to hold a boolean.
+        Returns ``default`` if the variable is unset and raises a
+        BoolValueError if it is set to anything other than True or False.
+        """
+        return self.getBoolFlag(var, "_content", expand, default)
+
+    def getBoolFlag(self, var, flag, expand=True, default=False):
+        """
+        Return the value of a variable flag which is expected to hold a
+        boolean. Returns ``default`` if the flag is unset and raises a
+        BoolValueError if it is set to anything other than True or False.
+        """
+        value = self.getVarFlag(var, flag, expand)
+        if value is None:
+            return default
+        if not isinstance(value, bool):
+            if flag != "_content":
+                var = "%s[%s]" % (var, flag)
+            raise BoolValueError(var, value)
+        return value
 
     def renameVar(self, key, newkey, recurse=True, **loginfo):
         """
