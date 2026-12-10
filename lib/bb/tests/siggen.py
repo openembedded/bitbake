@@ -73,3 +73,44 @@ class SiggenTest(unittest.TestCase):
         TestSiggen().report_unihash(".", "compile", d)
 
         self.assertIsNone(d.getVar("EXPANDED_UNIHASH"))
+
+class CompareSigfilesTest(unittest.TestCase):
+    # (AI-generated, Claude Opus 5.5)
+    def _sigdata(self, varvals):
+        return {
+            'task': 'do_test',
+            'basehash_ignore_vars': set(),
+            'taskhash_ignore_tasks': set(),
+            'taskdeps': set(k for k in varvals if k != 'do_test'),
+            'gendeps': {k: set() for k in varvals},
+            'varvals': varvals,
+            'basehash': 'x',
+            'runtaskdeps': [],
+            'runtaskhashes': {},
+            'file_checksum_values': [],
+            'taint': None,
+        }
+
+    def _compare(self, a, b):
+        import json, tempfile, os
+        files = []
+        try:
+            for data in (a, b):
+                f = tempfile.NamedTemporaryFile(delete=False, suffix=".siginfo")
+                f.close()
+                with bb.compress.zstd.open(f.name, "wt", encoding="utf-8", num_threads=1) as fh:
+                    json.dump(data, fh, cls=bb.siggen.SetEncoder)
+                files.append(f.name)
+            return bb.siggen.compare_sigfiles(files[0], files[1])
+        finally:
+            for f in files:
+                os.unlink(f)
+
+    def test_bool_value_changes(self):
+        a = self._sigdata({'do_test': 'echo ${A}\necho done', 'A': 'some value', 'B': True, 'C': '1'})
+        b = self._sigdata({'do_test': 'echo ${A}\necho more', 'A': False, 'B': 'multi\nline', 'C': True})
+        output = "\n".join(self._compare(a, b))
+        self.assertIn("Variable A value changed", output)
+        self.assertIn("Variable B value changed", output)
+        self.assertIn("Variable C value changed from '1' to 'True'", output)
+
