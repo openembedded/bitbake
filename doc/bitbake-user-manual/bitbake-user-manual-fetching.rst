@@ -238,8 +238,42 @@ Fetchers
 ========
 
 As mentioned earlier, the URL prefix determines which fetcher submodule
-BitBake uses. Each submodule can support different URL parameters, which
-are described in the following sections.
+BitBake uses. The syntax of an :term:`SRC_URI` entry should match the following
+URI definition:
+
+.. code-block:: text
+
+   <scheme>://<path>;<parameters>
+
+For example:
+
+.. code-block:: text
+
+   https://example.com/example-0.1.tar.zst
+
+Each fetcher can support different URL parameters, which are described in the
+following sections. However, these parameters are common to most fetchers:
+
+-  ``name``: Specifies a name to be used for association with
+   :term:`SRC_URI` checksums or :term:`SRCREV` when you have more than one
+   file or source control repository specified in :term:`SRC_URI`. This
+   parameter may otherwise be unused for some fetchers.
+
+   For example::
+
+      SRC_URI = "git://example.com/foo.git;branch=main;name=first \
+                 git://example.com/bar.git;branch=main;name=second \
+                 http://example.com/file.tar.gz;name=third"
+
+      SRCREV_first = "f1d2d2f924e986ac86fdf7b36c94bcdf32beec15"
+      SRCREV_second = "e242ed3bffccdf271b7fbaf34ed72d089537b42f"
+      SRC_URI[third.sha256sum] = "13550350a8681c84c861aac2e5b440161c2b33a3e4f302ac680ca5b686de48de"
+
+-  ``subdir``: Places the file (or extracts its contents) into the
+   specified subdirectory. This option is useful for unusual tarballs
+   or other archives that do not have their files already in a
+   subdirectory within the archive. This path can be further modified
+   by fetcher specific parameters.
 
 .. _local-file-fetcher:
 
@@ -250,7 +284,21 @@ This submodule handles URLs that begin with ``file://``. The filename
 you specify within the URL can be either an absolute or relative path to
 a file. If the filename is relative, the contents of the
 :term:`FILESPATH` variable is used in the same way
-``PATH`` is used to find executables. If the file cannot be found, it is
+``PATH`` is used to find executables. Thus, the build system searches, in order,
+from the following directories, which are assumed to be subdirectories of the
+directory in which the recipe file (``.bb``) or append file (``.bbappend``)
+resides:
+
+-  ``${BPN}``: the base recipe name without any special suffix
+   or version numbers.
+
+-  ``${BP}`` - ``${BPN}-${PV}``: the base recipe name and
+   version but without any special package name suffix.
+
+-  ``files``: files within a directory, which is named ``files``
+   and is also alongside the recipe or append file.
+
+If the file cannot be found, it is
 assumed that it is available in :term:`DL_DIR` by the
 time the ``download()`` method is called.
 

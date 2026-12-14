@@ -1721,96 +1721,21 @@ overview of their function and contents.
       a custom file, the recipe or append file needs an :term:`SRC_URI`
       variable that specifies all those sources.
 
-      The following list explains the available URI protocols. URI
-      protocols are highly dependent on particular BitBake Fetcher
-      submodules. Depending on the fetcher BitBake uses, various URL
-      parameters are employed. For specifics on the supported Fetchers, see
-      the :ref:`bitbake-user-manual/bitbake-user-manual-fetching:fetchers`
-      section.
+      The syntax of an :term:`SRC_URI` entry should match the following URI
+      definition:
 
-      -  ``az://``: Fetches files from an Azure Storage account using HTTPS.
+      .. code-block:: text
 
-      -  ``ccrc://``: Fetches files from a ClearCase repository.
+         <scheme>://<path>;<parameters>
 
-      -  ``file://``: Fetches files, which are usually files shipped
-         with the Metadata, from the local machine.
-         The path is relative to the :term:`FILESPATH`
-         variable. Thus, the build system searches, in order, from the
-         following directories, which are assumed to be a subdirectories of
-         the directory in which the recipe file (``.bb``) or append file
-         (``.bbappend``) resides:
+      For example:
 
-         -  ``${BPN}``: the base recipe name without any special suffix
-            or version numbers.
+      .. code-block:: text
 
-         -  ``${BP}`` - ``${BPN}-${PV}``: the base recipe name and
-            version but without any special package name suffix.
+         https://example.com/example-0.1.tar.zst
 
-         -  ``files``: files within a directory, which is named ``files``
-            and is also alongside the recipe or append file.
-
-      -  ``ftp://``: Fetches files from the Internet using FTP.
-
-      -  ``git://``: Fetches files from a Git revision control
-         repository.
-
-      -  ``gitsm://``: Fetches submodules from a Git revision control
-         repository.
-
-      -  ``hg://``: Fetches files from a Mercurial (``hg``) revision
-         control repository.
-
-      -  ``http://``: Fetches files from the Internet using HTTP.
-
-      -  ``https://``: Fetches files from the Internet using HTTPS.
-
-      -  ``npm://``: Fetches JavaScript modules from a registry.
-
-         .. warning::
-
-            The NPM fetcher is currently disabled due to security concerns. See
-            `355cd226e0720a9ed7683bb01c8c0a58eee03664 <https://git.openembedded.org/bitbake/commit/?id=355cd226e0720a9ed7683bb01c8c0a58eee03664>`__
-            for more information.
-
-      -  ``p4://``: Fetches files from a Perforce (``p4``) revision
-         control repository.
-
-      -  ``repo://``: Fetches files from a repo (Git) repository.
-
-      -  ``ssh://``: Fetches files from a secure shell.
-
-      -  ``svn://``: Fetches files from a Subversion (``svn``) revision
-         control repository.
-
-      Here are some additional options worth mentioning:
-
-      -  ``downloadfilename``: Specifies the filename used when storing
-         the downloaded file.
-
-      -  ``name``: Specifies a name to be used for association with
-         :term:`SRC_URI` checksums or :term:`SRCREV` when you have more than one
-         file or source control repository specified in :term:`SRC_URI`.
-         For example::
-
-            SRC_URI = "git://example.com/foo.git;branch=main;name=first \
-                       git://example.com/bar.git;branch=main;name=second \
-                       http://example.com/file.tar.gz;name=third"
-
-            SRCREV_first = "f1d2d2f924e986ac86fdf7b36c94bcdf32beec15"
-            SRCREV_second = "e242ed3bffccdf271b7fbaf34ed72d089537b42f"
-            SRC_URI[third.sha256sum] = "13550350a8681c84c861aac2e5b440161c2b33a3e4f302ac680ca5b686de48de"
-
-      -  ``subdir``: Places the file (or extracts its contents) into the
-         specified subdirectory. This option is useful for unusual tarballs
-         or other archives that do not have their files already in a
-         subdirectory within the archive. This path can be further modified
-         by fetcher specific parameters.
-
-      -  ``subpath``: Limits the checkout to a specific subpath of the
-         tree when using the Git fetcher is used.
-
-      -  ``unpack``: Controls whether or not to unpack the file if it is
-         an archive. The default action is to unpack the file.
+      For the full list of supported schemes and parameters, see the
+      :ref:`bitbake-user-manual/bitbake-user-manual-fetching:fetchers` section.
 
    :term:`SRCDATE`
       The date of the source code used to build the package. This variable
