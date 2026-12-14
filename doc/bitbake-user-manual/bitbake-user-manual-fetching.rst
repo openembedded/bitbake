@@ -496,6 +496,16 @@ Here are some example URLs::
    easy to share metadata without removing passwords. SSH keys, ``~/.netrc``
    and ``~/.ssh/config`` files can be used as alternatives.
 
+.. warning::
+
+   Using `GitHub Codespaces <https://docs.github.com/en/codespaces/about-codespaces/what-are-codespaces>`__
+   is supported and implies the use of a ``GITHUB_TOKEN`` environment variable.
+   The value of this variable is passed to the Git fetcher thanks to commit `71ca83bdd
+   <https://git.openembedded.org/bitbake/commit/?id=71ca83bdd541f70737a3a85f05e40c222611af2f>`__.
+   The content of this variable may be exposed in the log or run files when
+   executing BitBake. It is left to the user to redact these values where
+   appropriate.
+
 Using tags with the git fetcher may cause surprising behaviour. BitBake needs to
 resolve the tag to a specific revision and to do that, it has to connect to and use
 the upstream repository. This is because the revision the tags point at can change and
