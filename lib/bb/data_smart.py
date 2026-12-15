@@ -332,6 +332,9 @@ class VariableHistory(object):
                     history.append(loginfo)
 
         commentVal = re.sub('\n', '\n#', str(oval))
+        if isinstance(oval, str):
+            commentVal = '"%s"' % (commentVal)
+
         if history:
             if len(history) == 1:
                 o.write("#\n# $%s\n" % var)
@@ -351,14 +354,20 @@ class VariableHistory(object):
                     flag = '[%s] ' % (event['flag'])
                 else:
                     flag = ''
-                o.write("#   %s %s:%s%s\n#     %s\"%s\"\n" % \
-                    (event['op'], event['file'], event['line'], display_func, flag, re.sub('\n', '\n#     ', str(event['detail']))))
-            if len(history) > 1:
-                o.write("# pre-expansion value:\n")
-                o.write('#   "%s"\n' % (commentVal))
+                val = str(event['detail'])
+                if isinstance(event['detail'], str):
+                    val = '"%s"' % (val)
+                o.write("#   %s %s:%s%s\n#     %s%s\n" % \
+                    (event['op'], event['file'], event['line'], display_func, flag, re.sub('\n', '\n#     ', val)))
         else:
             o.write("#\n# $%s\n#   [no history recorded]\n#\n" % var)
-            o.write('#   "%s"\n' % (commentVal))
+            o.write('#   %s\n' % (commentVal))
+
+        if oval is not None:
+            o.write('# pre-expansion type:\n#   %s\n' % (type(oval).__name__))
+            if len(history) > 1:
+                o.write("# pre-expansion value:\n")
+                o.write('#   %s\n' % (commentVal))
 
     def get_variable_files(self, var):
         """Get the files where operations are made on a variable"""
