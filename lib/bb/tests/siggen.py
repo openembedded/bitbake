@@ -66,7 +66,7 @@ class SiggenTest(unittest.TestCase):
         d = bb.data.init()
         d.setVar("BB_TASKHASH", "a" * 64)
         d.setVar("BB_UNIHASH", "${@d.setVar('EXPANDED_UNIHASH', '1') or 'bad'}")
-        d.setVar("SSTATE_HASHEQUIV_REPORT_TASKDATA", "0")
+        d.setVar("SSTATE_HASHEQUIV_REPORT_TASKDATA", False)
         d.setVar("T", "/tmp")
         d.setVar("BB_FILENAME", "test.bb")
 
