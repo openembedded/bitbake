@@ -66,8 +66,7 @@ overview of their function and contents.
       considerations surrounding this variable:
 
       -  This host list is only used if
-         :term:`BB_NO_NETWORK` is either not set or
-         set to "0".
+         :term:`BB_NO_NETWORK` is either not set or set to ``False``.
 
       -  Limited support for the "``*``" wildcard character for matching
          against the beginning of host names exists. For example, the
@@ -573,9 +572,9 @@ overview of their function and contents.
       additional information.
 
    :term:`BB_NO_NETWORK`
-      Disables network access in the BitBake fetcher modules. With this
-      access disabled, any command that attempts to access the network
-      becomes an error.
+      Disables network access in the BitBake fetcher modules when set to
+      ``True``. With this access disabled, any command that attempts to access
+      the network becomes an error.
 
       Disabling network access is useful for testing source mirrors,
       running builds when not connected to the Internet, and when operating

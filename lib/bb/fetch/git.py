@@ -365,7 +365,7 @@ class Git(FetchMethod):
         # is not possible
         if bb.utils.to_boolean(d.getVar("BB_FETCH_PREMIRRORONLY")):
             return True
-        # If the url is not in trusted network, that is, BB_NO_NETWORK is set to 0
+        # If the url is not in trusted network, that is, BB_NO_NETWORK is set to False
         # and BB_ALLOWED_NETWORKS does not contain the host that ud.url uses, then
         # we need to try premirrors first as using upstream is destined to fail.
         if not trusted_network(d, ud.url):

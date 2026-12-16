@@ -1105,7 +1105,7 @@ def try_mirror_url(fetch, origud, ud, ld, check = False):
 
         if bb.utils.to_boolean(ld.getVar("BB_FETCH_PREMIRRORONLY")):
             ld = ld.createCopy()
-            ld.setVar("BB_NO_NETWORK", "1")
+            ld.setVar("BB_NO_NETWORK", True)
 
         if origud.mirrortarballs and os.path.basename(ud.localpath) in origud.mirrortarballs and os.path.basename(ud.localpath) != os.path.basename(origud.localpath):
             # Create donestamp in old format to avoid triggering a re-download
@@ -1959,7 +1959,7 @@ class Fetch(object):
                 if premirroronly:
                     # Only disable the network in a copy
                     d = bb.data.createCopy(self.d)
-                    d.setVar("BB_NO_NETWORK", "1")
+                    d.setVar("BB_NO_NETWORK", True)
 
                 firsterr = None
                 verified_stamp = False

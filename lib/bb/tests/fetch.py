@@ -963,7 +963,7 @@ class FetcherNoNetworkTest(FetcherTest):
     def setUp(self):
         super().setUp()
         # all test cases are based on not having network
-        self.d.setVar("BB_NO_NETWORK", "1")
+        self.d.setVar("BB_NO_NETWORK", True)
 
     def test_missing(self):
         string = "this is a test file\n".encode("utf-8")
@@ -1069,7 +1069,7 @@ class FetcherNetworkTest(FetcherTest):
         fetcher.download()
         self.assertEqual(os.path.getsize(self.dldir + "/bitbake-1.0.tar.gz"), 57749)
         self.assertEqual(os.path.getsize(self.dldir + "/bitbake-1.1.tar.gz"), 57892)
-        self.d.setVar("BB_NO_NETWORK", "1")
+        self.d.setVar("BB_NO_NETWORK", True)
         fetcher = bb.fetch.Fetch(["https://downloads.yoctoproject.org/releases/bitbake/bitbake-1.0.tar.gz", "https://downloads.yoctoproject.org/releases/bitbake/bitbake-1.1.tar.gz"], self.d)
         fetcher.download()
         fetcher.unpack(self.unpackdir)
@@ -1151,7 +1151,7 @@ class FetcherNetworkTest(FetcherTest):
         # Wipe out the dldir clone and the unpacked source, turn off the network and check mirror tarball works
         bb.utils.prunedir(self.dldir + "/git2/")
         bb.utils.prunedir(self.unpackdir)
-        self.d.setVar("BB_NO_NETWORK", "1")
+        self.d.setVar("BB_NO_NETWORK", True)
         fetcher = bb.fetch.Fetch([url2], self.d)
         fetcher.download()
         checkrevision(self, fetcher)
@@ -2542,7 +2542,7 @@ class GitShallowTest(FetcherTest):
         self.d.setVar('BB_GIT_SHALLOW', '1')
         self.d.setVar("DL_DIR", self.dldir)
         self.d.setVar('BB_FETCH_PREMIRRORONLY', '1')
-        self.d.setVar('BB_NO_NETWORK', '1')
+        self.d.setVar('BB_NO_NETWORK', True)
         self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', False)
         self.d.setVar("PREMIRRORS", "git://.*/.* git://{0};protocol=file".format(premirror + "/git2/" + ud.host + ud.path.replace("/", ".")))
         fetcher = self.fetch_and_unpack(url)
@@ -3372,7 +3372,7 @@ class NPMTest(FetcherTest):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
                 ';sha512sum=f2dd7d88cb9a129fbb97eb87a8b5103bab24f783420fd7587f8000a355a12bf7'
                 '83f1263230afc588123958b73e36bb241f63eaf08119aac5aa2a870bc4de9223']
-        self.d.setVar('BB_NO_NETWORK', '1')
+        self.d.setVar('BB_NO_NETWORK', True)
         fetcher = bb.fetch.Fetch(urls, self.d)
         with self.assertRaises(bb.fetch.NetworkAccess):
             fetcher.download()
@@ -3387,7 +3387,7 @@ class NPMTest(FetcherTest):
         fetcher = bb.fetch.Fetch(urls, self.d)
         fetcher.download()
         # Disable network access
-        self.d.setVar('BB_NO_NETWORK', '1')
+        self.d.setVar('BB_NO_NETWORK', True)
         # Fetch again
         fetcher.download()
         fetcher.unpack(self.unpackdir)
@@ -3626,7 +3626,7 @@ class NPMTest(FetcherTest):
                 }
             }
         })
-        self.d.setVar('BB_NO_NETWORK', '1')
+        self.d.setVar('BB_NO_NETWORK', True)
         fetcher = bb.fetch.Fetch(['npmsw://' + swfile], self.d)
         with self.assertRaises(bb.fetch.NetworkAccess):
             fetcher.download()
@@ -3638,7 +3638,7 @@ class NPMTest(FetcherTest):
         fetcher = bb.fetch.Fetch(['npm://registry.npmjs.org;package=array-flatten;version=1.1.1;sha1sum=9a5f699051b1e7073328f2a008968b64ea2955d2'], self.d)
         fetcher.download()
         # Disable network access
-        self.d.setVar('BB_NO_NETWORK', '1')
+        self.d.setVar('BB_NO_NETWORK', True)
         # Fetch again
         swfile = self.create_shrinkwrap_file({
             'packages': {
@@ -3669,7 +3669,7 @@ class NPMTest(FetcherTest):
         fetcher = bb.fetch.Fetch(['npmsw://' + swfile], self.d)
         fetcher.download()
         # Disable network access
-        self.d.setVar('BB_NO_NETWORK', '1')
+        self.d.setVar('BB_NO_NETWORK', True)
         # Fetch again with npm
         fetcher = bb.fetch.Fetch(['npm://registry.npmjs.org;package=array-flatten;version=1.1.1;sha1sum=9a5f699051b1e7073328f2a008968b64ea2955d2'], self.d)
         fetcher.download()
@@ -3898,7 +3898,7 @@ class FetchPremirroronlyLocalTest(FetcherTest):
         self.gitdir = os.path.join(self.tempdir, "git", self.reponame)
         self.recipe_url = "git://git.fake.repo/bitbake;branch=master;protocol=https"
         self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
-        self.d.setVar("BB_NO_NETWORK", "1")
+        self.d.setVar("BB_NO_NETWORK", True)
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
         self.mirrorname = "git2_git.fake.repo.bitbake.tar.gz"
         self.mirrorfile = os.path.join(self.mirrordir, self.mirrorname)
@@ -3982,7 +3982,7 @@ class FetchPremirroronlyNetworkTest(FetcherTest):
         self.giturl = "https://git.yoctoproject.org/fstests"
         self.recipe_url = "git://git.yoctoproject.org/fstests;protocol=https;branch=master"
         self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
-        self.d.setVar("BB_NO_NETWORK", "0")
+        self.d.setVar("BB_NO_NETWORK", False)
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
 
     def make_git_repo(self):
@@ -4049,7 +4049,7 @@ class FetchPremirroronlyMercurialTest(FetcherTest):
         self.fetch_and_create_tarball()
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
         self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
-        self.d.setVar("BB_NO_NETWORK", "1")
+        self.d.setVar("BB_NO_NETWORK", True)
         fetcher = bb.fetch.Fetch([self.recipe_url], self.d)
         fetcher.download()
 
@@ -4063,7 +4063,7 @@ class FetchPremirroronlyBrokenTarball(FetcherTest):
         self.gitdir = os.path.join(self.tempdir, "git", self.reponame)
         self.recipe_url = "git://git.fake.repo/bitbake;protocol=https;branch=master"
         self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
-        self.d.setVar("BB_NO_NETWORK", "1")
+        self.d.setVar("BB_NO_NETWORK", True)
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
         self.mirrorname = "git2_git.fake.repo.bitbake.tar.gz"
         with open(os.path.join(self.mirrordir, self.mirrorname), 'w') as targz:
