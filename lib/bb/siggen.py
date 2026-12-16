@@ -754,7 +754,7 @@ class SignatureGeneratorUniHashMixIn(object):
 
         taskhash = d.getVar('BB_TASKHASH')
         unihash = d.getVar('BB_UNIHASH', expand=False)
-        report_taskdata = d.getVar('SSTATE_HASHEQUIV_REPORT_TASKDATA') == '1'
+        report_taskdata = bb.utils.to_boolean(d.getVar('SSTATE_HASHEQUIV_REPORT_TASKDATA'), False)
         tempdir = d.getVar('T')
         mcfn = d.getVar('BB_FILENAME')
         tid = mcfn + ':do_' + task
