@@ -85,12 +85,15 @@ def build_tid(mc, fn, taskname):
         return "mc:" + mc + ":" + fn + ":" + taskname
     return fn + ":" + taskname
 
-def sort_tids_by_mc(tids, multiconfigs):
+def sort_tids_by_mc(tids, mc_sorted_tid_indexs):
     """
     Return tids grouped by multiconfig, with the groups in sorted mc order
     and the tids sorted within each group.
     """
-    return [tid for _, tid in sorted(((mc_from_tid(tid), tid) for tid in tids))]
+    # We build a pre-ordered list and store the indexes in mc_sorted_tid_indexes
+    # for speed since sorting is slow for multiconfig builds otherwise
+    return sorted(tids, key=mc_sorted_tid_indexs.__getitem__)
+
 
 # Index used to pair up potentially matching multiconfig tasks
 # We match on PN, taskname and hash being equal
@@ -1325,6 +1328,9 @@ class RunQueueData:
 
         bb.parse.siggen.writeout_file_checksum_cache()
 
+        mc_sorted_tids = [tid for _, tid in sorted(((mc_from_tid(tid), tid) for tid in self.runtaskentries))]
+        self.mc_sorted_tid_indexes = {tid: i for i, tid in enumerate(mc_sorted_tids)}
+
         #self.dump_data()
         return len(self.runtaskentries)
 
@@ -2118,7 +2124,7 @@ class RunQueueExecute:
                 logger.debug("Marking task %s as buildable", revdep)
 
         found = None
-        for t in sort_tids_by_mc(self.sq_deferred.copy(), self.sqdata.multiconfigs):
+        for t in sort_tids_by_mc(self.sq_deferred.copy(), self.rqdata.mc_sorted_tid_indexes):
             if t == task:
                 # The deferred task was probably skipped, we can just remove it from the queue
                 del self.sq_deferred[t]
@@ -2751,7 +2757,7 @@ class RunQueueExecute:
 
         if update_tasks2:
             self.sqdone = False
-            for tid in sort_tids_by_mc([t[0] for t in update_tasks2], self.sqdata.multiconfigs):
+            for tid in sort_tids_by_mc([t[0] for t in update_tasks2], self.rqdata.mc_sorted_tid_indexes):
                 h = pending_hash_index(tid, self.rqdata)
                 if h in self.sqdata.hashes and tid != self.sqdata.hashes[h]:
                     self.sq_deferred[tid] = self.sqdata.hashes[h]
@@ -3122,7 +3128,7 @@ def build_scenequeue_data(sqdata, rqdata, sqrq):
 
     sqdata.hashes = {}
     sqrq.sq_deferred = {}
-    for tid in sort_tids_by_mc(sqdata.sq_revdeps, sqdata.multiconfigs):
+    for tid in sort_tids_by_mc(sqdata.sq_revdeps, rqdata.mc_sorted_tid_indexes):
         h = pending_hash_index(tid, rqdata)
         if h not in sqdata.hashes:
             sqdata.hashes[h] = tid
