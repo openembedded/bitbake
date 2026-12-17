@@ -670,7 +670,7 @@ class GitShallowTarballNamingTest(FetcherTest):
         self.mirror_url = "git://git.openembedded.org/bitbake-contrib.git;protocol=https;branch=master"
         self.mirror_tarball = "gitshallow_git.openembedded.org.bitbake-contrib.git_82ea737-1_master.tar.gz"
 
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', True)
         self.d.setVar('SRCREV', '82ea737a0b42a8b53e11c9cde141e9e9c0bd8c40')
 
@@ -2012,7 +2012,7 @@ class GitShallowTest(FetcherTest):
         self.d.setVar('SRCREV', '${AUTOREV}')
         self.d.setVar('AUTOREV', '${@bb.fetch.get_autorev(d)}')
 
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', False)
         self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', True)
         self.d.setVar("__BBSRCREV_SEEN", "1")
@@ -2095,7 +2095,7 @@ class GitShallowTest(FetcherTest):
         self.add_empty_file('b')
         self.assertRevCount(2, cwd=self.srcdir)
 
-        self.d.setVar('BB_GIT_SHALLOW', '0')
+        self.d.setVar('BB_GIT_SHALLOW', False)
         self.fetch_shallow(disabled=True)
         self.assertRevCount(2)
 
@@ -2163,11 +2163,11 @@ class GitShallowTest(FetcherTest):
         self.assertRevCount(3, cwd=self.srcdir)
 
         # Clone without tarball
-        self.d.setVar('BB_GIT_SHALLOW', '0')
+        self.d.setVar('BB_GIT_SHALLOW', False)
         fetcher, ud = self.fetch()
 
         # Clone and generate mirror tarball
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         fetcher, ud = self.fetch()
 
         # Ensure we have a current mirror tarball, but an out of date clone
@@ -2323,12 +2323,12 @@ class GitShallowTest(FetcherTest):
         self.add_empty_file('b')
 
         # Fetch once to generate the shallow tarball
-        self.d.setVar('BB_GIT_SHALLOW', '0')
+        self.d.setVar('BB_GIT_SHALLOW', False)
         fetcher, ud = self.fetch()
 
         # Fetch and unpack with both the clonedir and shallow tarball available
         bb.utils.remove(self.gitdir, recurse=True)
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         fetcher, ud = self.fetch_and_unpack()
 
         # The unpacked tree should *not* be shallow
@@ -2533,13 +2533,13 @@ class GitShallowTest(FetcherTest):
         os.mkdir(premirror)
 
         # Fetch a non-shallow clone into the premirror subdir
-        self.d.setVar('BB_GIT_SHALLOW', '0')
+        self.d.setVar('BB_GIT_SHALLOW', False)
         self.d.setVar("DL_DIR", premirror)
         fetcher, ud = self.fetch(url)
 
         # Fetch a shallow clone from the premirror subdir with unpacking
         # using the original recipe URL and the premirror mapping
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         self.d.setVar("DL_DIR", self.dldir)
         self.d.setVar('BB_FETCH_PREMIRRORONLY', '1')
         self.d.setVar('BB_NO_NETWORK', True)
@@ -3863,7 +3863,7 @@ class GitTagVerificationTests(FetcherTest):
     @skipIfNoNetwork()
     def test_tag_rev_match5(self):
         # Test a url with SRCREV, rev= and tag= set works when using shallow clones
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         self.d.setVar('SRCREV', '5b4e20377eea8d428edf1aeb2187c18f82ca6757')
         fetcher = bb.fetch.Fetch(["git://git.openembedded.org/bitbake;branch=2.12;protocol=https;rev=5b4e20377eea8d428edf1aeb2187c18f82ca6757;tag=2.12.0"], self.d)
         fetcher.download()
@@ -3872,7 +3872,7 @@ class GitTagVerificationTests(FetcherTest):
     @skipIfNoNetwork()
     def test_tag_rev_match6(self):
         # Test a url with SRCREV, rev= and a mismatched tag= when using shallow clones
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         fetcher = bb.fetch.Fetch(["git://git.openembedded.org/bitbake;branch=2.12;protocol=https;rev=5b4e20377eea8d428edf1aeb2187c18f82ca6757;tag=2.8.0"], self.d)
         fetcher.download()
         with self.assertRaises(bb.fetch.FetchError):
@@ -4762,7 +4762,7 @@ class GitUnpackUpdateTest(FetcherTest):
         A subsequent call to unpack_update() must raise UnpackError and the message
         must mention 'shallow clone' so callers can distinguish this case.
         """
-        self.d.setVar('BB_GIT_SHALLOW', '1')
+        self.d.setVar('BB_GIT_SHALLOW', True)
         self.d.setVar('BB_GENERATE_SHALLOW_TARBALLS', True)
 
         # First fetch at initial revision
