@@ -356,7 +356,7 @@ overview of their function and contents.
       source code is unpacked in a directory named "git".
 
    :term:`BB_GIT_SHALLOW`
-      Setting this variable to "1" enables the support for fetching, using and
+      Setting this variable to ``True`` enables the support for fetching, using and
       generating mirror tarballs of `shallow git repositories <https://riptutorial.com/git/example/4584/shallow-clone>`_.
       A git shallow fetch is used for shallow mirror tarball creation (i.e.
       ``git fetch --depth <depth> ...`` or
@@ -392,7 +392,7 @@ overview of their function and contents.
 
       Example usage::
 
-         BB_GIT_SHALLOW ?= "1"
+         BB_GIT_SHALLOW ?= True
 
          # Keep only the top commit
          BB_GIT_SHALLOW_DEPTH ?= "1"

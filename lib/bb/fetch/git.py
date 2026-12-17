@@ -196,7 +196,7 @@ class Git(FetchMethod):
             ud.cloneflags.append("--mirror")
 
         ud.shallow_skip_fast = False
-        ud.shallow = d.getVar("BB_GIT_SHALLOW") == "1"
+        ud.shallow = bb.utils.to_boolean(d.getVar("BB_GIT_SHALLOW"), False)
         ud.shallow_extra_refs = (d.getVar("BB_GIT_SHALLOW_EXTRA_REFS") or "").split()
         if 'tag' in ud.parm:
             ud.shallow_extra_refs.append("refs/tags/" + ud.parm['tag'])
