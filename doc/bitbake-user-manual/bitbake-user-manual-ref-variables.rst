@@ -338,7 +338,7 @@ overview of their function and contents.
          BB_GENERATE_MIRROR_TARBALLS = True
 
    :term:`BB_GENERATE_SHALLOW_TARBALLS`
-      Setting this variable to True when :term:`BB_GIT_SHALLOW` is also set to
+      Setting this variable to ``True`` when :term:`BB_GIT_SHALLOW` is also set to
       "1" causes bitbake to generate shallow mirror tarballs when fetching git
       repositories. The number of commits included in the shallow mirror
       tarballs is controlled by :term:`BB_GIT_SHALLOW_DEPTH`.
@@ -775,7 +775,7 @@ overview of their function and contents.
       When running a setscene task, BitBake needs to know which
       dependencies of that setscene task also need to be run. Whether
       dependencies also need to be run is highly dependent on the metadata.
-      The function specified by this variable returns a "True" or "False"
+      The function specified by this variable returns a ``True`` or ``False``
       depending on whether the dependency needs to be met.
 
    :term:`BB_SIGNATURE_EXCLUDE_FLAGS`
@@ -1419,7 +1419,7 @@ overview of their function and contents.
       In the above example, the fetcher will try to find a mirror tarball in the
       ``/mirrors/openembedded`` directory. The name of this tarball should follow
       the name of the tarball created by BitBake (for Git repositories,
-      the :term:`BB_GENERATE_MIRROR_TARBALLS` variable must be set to True to
+      the :term:`BB_GENERATE_MIRROR_TARBALLS` variable must be set to ``True`` to
       generate them).
 
       If we take ``git://git.openembedded.org/project/repo.git`` as an example,
