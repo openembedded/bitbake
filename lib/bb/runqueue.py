@@ -1425,9 +1425,9 @@ class RunQueue:
             "umask" : self.cfgData.getVar("BB_DEFAULT_UMASK"),
         }
 
-        RunQueue.send_pickled_data(worker, self.cooker.configuration, "cookerconfig")
         RunQueue.send_pickled_data(worker, self.cooker.extraconfigdata, "extraconfigdata")
         RunQueue.send_pickled_data(worker, workerdata, "workerdata")
+        RunQueue.send_pickled_data(worker, self.cooker.configuration, "cookerconfig")
         worker.stdin.flush()
 
         return RunQueueWorker(worker, workerpipe)
