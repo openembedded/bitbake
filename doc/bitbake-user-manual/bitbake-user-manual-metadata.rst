@@ -99,13 +99,28 @@ level changes:
       Variables that are exported to the environment are preceded by the
       string "export" in the command's output.
 
--  To find changes to a given variable in a specific recipe, use the
-   following::
+   Otherwise, use the ``bitbake-getvar`` command-line tool to get the value for
+   a specific variable:
 
-      $ bitbake recipename -e | grep VARIABLENAME=\"
+   .. code-block:: console
+
+      $ bitbake-getvar VARIABLENAME
+
+-  To find changes to a given variable in a specific recipe, use the
+   following:
+
+   .. code-block:: console
+
+      $ bitbake-getvar -r <recipename> VARIABLENAME
 
    This command checks to see if the variable actually makes
    it into a specific recipe.
+
+   Otherwise, this command can be used:
+
+   .. code-block:: console
+
+      $ bitbake -e <recipename> | grep 'VARIABLENAME="'
 
 Line Joining
 ------------
