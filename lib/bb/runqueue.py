@@ -1460,6 +1460,15 @@ class RunQueue:
         if not mc in self.fakeworker:
             self.fakeworker[mc] = self._start_worker(mc, True, rqexec)
 
+    def poll_workers(self):
+        # Check whether the workers have exitted and error/exit if so
+        for workers, name in [(self.worker, "Worker"), (self.fakeworker, "Fakeroot")]:
+            for worker in workers.values():
+                worker.process.poll()
+                if worker.process.returncode is not None and not self.teardown:
+                    bb.error("%s process (%s) exited unexpectedly (%s), shutting down..." % (name, worker.process.pid, str(worker.process.returncode)))
+                    self.finish_runqueue(True)
+
     def teardown_workers(self):
         self.teardown = True
         for mc in self.worker:
@@ -1470,6 +1479,7 @@ class RunQueue:
         self.fakeworker = {}
 
     def read_workers(self):
+        self.poll_workers()
         for mc in self.worker:
             self.worker[mc].pipe.read()
         for mc in self.fakeworker:
@@ -3356,13 +3366,6 @@ class runQueuePipe():
         self.fakerootlogs = fakerootlogs
 
     def read(self):
-        for workers, name in [(self.rq.worker, "Worker"), (self.rq.fakeworker, "Fakeroot")]:
-            for worker in workers.values():
-                worker.process.poll()
-                if worker.process.returncode is not None and not self.rq.teardown:
-                    bb.error("%s process (%s) exited unexpectedly (%s), shutting down..." % (name, worker.process.pid, str(worker.process.returncode)))
-                    self.rq.finish_runqueue(True)
-
         start = len(self.queue)
         try:
             self.queue.extend(self.input.read(512 * 1024) or b"")
