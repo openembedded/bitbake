@@ -13,14 +13,13 @@ import argparse
 import sqlite3
 import warnings
 
-import bb.utils
-
 __version__ = "2.21.0"
 
 warnings.simplefilter("default")
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), "lib"))
 
+import bb.utils
 import hashserv
 from hashserv.server import DEFAULT_ANON_PERMS
 
