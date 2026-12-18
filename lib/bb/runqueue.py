@@ -2529,7 +2529,6 @@ class RunQueueExecute:
         while next:
             additional = []
             for revdep in next:
-                self.taskdepdata_cache[revdep].unihash = self.rqdata.runtaskentries[revdep].unihash
                 taskdepdata[revdep] = self.taskdepdata_cache[revdep]
                 for revdep2 in self.taskdepdata_cache[revdep].deps:
                     if revdep2 not in taskdepdata:
@@ -2673,6 +2672,12 @@ class RunQueueExecute:
         endtime = time.time()
         if (endtime-starttime > 60):
             hashequiv_logger.verbose("Rehash loop took more than 60s: %s" % (endtime-starttime))
+
+        # Need to keep self.taskdepdata_cache (BB_TASKDEPDATA) in sync
+        for tid in toprocess | changed:
+            entry = self.taskdepdata_cache.get(tid)
+            if entry:
+                entry.unihash = self.rqdata.runtaskentries[tid].unihash
 
         if changed:
             for mc in self.rq.worker:
