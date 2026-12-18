@@ -2677,6 +2677,7 @@ class RunQueueExecute:
         for tid in toprocess | changed:
             entry = self.taskdepdata_cache.get(tid)
             if entry:
+                entry.taskhash = self.rqdata.runtaskentries[tid].hash
                 entry.unihash = self.rqdata.runtaskentries[tid].unihash
 
         if changed:
