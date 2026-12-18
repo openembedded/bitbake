@@ -1192,7 +1192,9 @@ class DataSmart(MutableMapping):
             if key in config_ignore_vars:
                 continue
 
-            value = d.getVar(key, False) or ""
+            value = d.getVar(key, False)
+            if value is None:
+                value = ""
             if type(value) is type(self):
                 data.update({key:value.get_hash()})
             else:

@@ -177,6 +177,15 @@ class TestBoolStrings(unittest.TestCase):
         for _ in range(2):
             self.assertIs(d.getVar("T"), True)
             self.assertIs(d.getVarFlag("T", "f"), False)
+
+class TestConfigHash(unittest.TestCase):
+    def test_false_differs_from_empty(self):
+        d = bb.data.init()
+        d.setVar("A", "")
+        empty = d.get_hash()
+        d.setVar("A", False)
+        self.assertNotEqual(d.get_hash(), empty)
+
 class TestGetBool(unittest.TestCase):
     def setUp(self):
         self.d = bb.data.init()
