@@ -2523,16 +2523,16 @@ class RunQueueExecute:
     def build_taskdepdata(self, task):
         taskdepdata = {}
         mc = mc_from_tid(task)
-        next = self.rqdata.runtaskentries[task].depends.copy()
+        next = self.filtermcdeps(task, mc, self.rqdata.runtaskentries[task].depends)
         next.add(task)
-        next = self.filtermcdeps(task, mc, next)
+        seen = set()
         while next:
-            additional = []
-            for revdep in next:
-                taskdepdata[revdep] = self.taskdepdata_cache[revdep]
-                for revdep2 in self.taskdepdata_cache[revdep].deps:
-                    if revdep2 not in taskdepdata:
-                        additional.append(revdep2)
+            additional = set()
+            for tid in next:
+                entry = self.taskdepdata_cache[tid]
+                taskdepdata[tid] = entry
+                seen.add(tid)
+                additional.update(entry.deps - seen)
             next = additional
 
         #bb.note("Task %s: " % task + str(taskdepdata).replace("], ", "],\n"))
