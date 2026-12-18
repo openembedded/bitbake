@@ -3170,12 +3170,15 @@ def update_scenequeue_data(tids, sqdata, rqdata, rq, cooker, stampcache, sqrq, s
         if noexec:
             sqdata.noexec.add(tid)
             sqrq.sq_task_skip(tid)
+            # A skipped task runs no setscene, so it has nothing to wait for
+            sqrq.sq_deferred.pop(tid, None)
             logger.debug2("%s is noexec so skipping setscene" % (tid))
             continue
 
         if stamppresent:
             sqdata.stamppresent.add(tid)
             sqrq.sq_task_skip(tid)
+            sqrq.sq_deferred.pop(tid, None)
             logger.debug2("%s has a valid stamp, skipping" % (tid))
             continue
 
