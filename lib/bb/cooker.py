@@ -9,6 +9,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 #
 import enum
+import gc
 import sys, os, glob, os.path, re, time
 import itertools
 import logging
@@ -1910,6 +1911,10 @@ class Parser(multiprocessing.Process):
         signal.signal(signal.SIGHUP, signal.SIG_DFL)
         signal.signal(signal.SIGINT, self.catch_sig)
         bb.utils.set_process_name(multiprocessing.current_process().name)
+        # Parsing allocates large numbers of short lived container objects;
+        # the default generation 0 threshold makes the cyclic GC run far more
+        # often than is useful here.
+        gc.set_threshold(20000, 10, 10)
         multiprocessing.util.Finalize(None, bb.codeparser.parser_cache_save, exitpriority=1)
         multiprocessing.util.Finalize(None, bb.fetch.fetcher_parse_save, exitpriority=1)
 
