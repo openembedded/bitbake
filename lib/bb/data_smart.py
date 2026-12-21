@@ -21,6 +21,7 @@ import copy
 import functools
 import re
 import sys
+import weakref
 from collections.abc import MutableMapping
 import logging
 import hashlib
@@ -261,6 +262,16 @@ class VariableHistory(object):
     def __init__(self, dataroot):
         self.dataroot = dataroot
         self.variables = COWDictBase.copy()
+
+    # Hold the datastore weakly to avoid a DataSmart <-> VariableHistory
+    # reference cycle, which would stop datastores being freed by refcounting
+    @property
+    def dataroot(self):
+        return self._dataroot()
+
+    @dataroot.setter
+    def dataroot(self, value):
+        self._dataroot = weakref.ref(value)
 
     def copy(self):
         new = VariableHistory(self.dataroot)
