@@ -3228,12 +3228,48 @@ class CrateTest(FetcherTest):
             fetcher.download()
 
 class NPMTest(FetcherTest):
-    def skipIfNoNpm():
-        if not shutil.which('npm'):
-            return unittest.skip('npm not installed')
-        return lambda f: f
+    def _make_npm_tarball(self, path, name, version):
+        """Create a npm package tarball and return its sha512sum."""
+        pkgdir = os.path.join(self.tempdir, 'pkgsrc', 'package')
+        bb.utils.mkdirhier(pkgdir)
+        with open(os.path.join(pkgdir, 'package.json'), 'w') as f:
+            json.dump({'name': name, 'version': version}, f)
+        bb.utils.mkdirhier(os.path.dirname(path))
+        with tarfile.open(path, 'w:gz') as tar:
+            tar.add(pkgdir, arcname='package')
+        with open(path, 'rb') as f:
+            return hashlib.sha512(f.read()).hexdigest()
 
-    @skipIfNoNpm()
+    def test_npm_offline(self):
+        # The tarball URL is built from the registry layout, so neither
+        # the npm executable nor network access is necessary.
+        mirrorfile = os.path.join(self.tempdir, 'mirror', '@savoirfairelinux-node-server-example-1.0.0.tgz')
+        checksum = self._make_npm_tarball(mirrorfile, '@savoirfairelinux/node-server-example', '1.0.0')
+        self.d.setVar('BB_NO_NETWORK', '1')
+        self.d.setVar('PREMIRRORS', 'https?$://.*/.* file://%s' % mirrorfile)
+        urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
+                ';sha512sum=' + checksum]
+        fetcher = bb.fetch.Fetch(urls, self.d)
+        ud = fetcher.ud[fetcher.urls[0]]
+        fetcher.download()
+        with open(ud.resolvefile) as f:
+            self.assertEqual(f.read(), 'https://registry.npmjs.org/@savoirfairelinux/'
+                             'node-server-example/-/node-server-example-1.0.0.tgz')
+        fetcher.unpack(self.unpackdir)
+        with open(os.path.join(self.unpackdir, 'npm', 'package.json')) as f:
+            self.assertEqual(json.load(f)['name'], '@savoirfairelinux/node-server-example')
+
+    def test_npm_tarball_url_alternate_registry(self):
+        urls = ['npm://npm.example.com/path/to/registry/;package=foo;version=1.2.3'
+                ';sha512sum=' + '0' * 128]
+        self.d.setVar('BB_NO_NETWORK', '1')
+        fetcher = bb.fetch.Fetch(urls, self.d)
+        ud = fetcher.ud[fetcher.urls[0]]
+        with self.assertRaises(bb.fetch.NetworkAccess):
+            fetcher.download()
+        with open(ud.resolvefile) as f:
+            self.assertEqual(f.read(), 'https://npm.example.com/path/to/registry/foo/-/foo-1.2.3.tgz')
+
     @skipIfNoNetwork()
     def test_npm(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3249,7 +3285,6 @@ class NPMTest(FetcherTest):
         unpackdir = os.path.join(self.unpackdir, 'npm')
         self.assertTrue(os.path.exists(os.path.join(unpackdir, 'package.json')))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_bad_checksum(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3270,7 +3305,6 @@ class NPMTest(FetcherTest):
         self.assertTrue(os.path.exists(ud.localpath + '_bad-checksum_' + badsum))
         self.assertTrue(os.path.exists(ud.localpath))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_premirrors(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3302,7 +3336,6 @@ class NPMTest(FetcherTest):
         fetcher.download()
         self.assertTrue(os.path.exists(ud.localpath))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_premirrors_with_specified_filename(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3325,7 +3358,6 @@ class NPMTest(FetcherTest):
         fetcher.download()
         self.assertTrue(os.path.exists(ud.localpath))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_mirrors(self):
         # Fetch once to get a tarball
@@ -3353,7 +3385,6 @@ class NPMTest(FetcherTest):
         fetcher.download()
         self.assertTrue(os.path.exists(ud.localpath))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_destsuffix_downloadfilename(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3367,7 +3398,6 @@ class NPMTest(FetcherTest):
         unpackdir = os.path.join(self.unpackdir, 'foo', 'bar')
         self.assertTrue(os.path.exists(os.path.join(unpackdir, 'package.json')))
 
-    @skipIfNoNpm()
     def test_npm_no_network_no_tarball(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
                 ';sha512sum=f2dd7d88cb9a129fbb97eb87a8b5103bab24f783420fd7587f8000a355a12bf7'
@@ -3377,7 +3407,6 @@ class NPMTest(FetcherTest):
         with self.assertRaises(bb.fetch.NetworkAccess):
             fetcher.download()
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_no_network_with_tarball(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3394,7 +3423,6 @@ class NPMTest(FetcherTest):
         unpackdir = os.path.join(self.unpackdir, 'npm')
         self.assertTrue(os.path.exists(os.path.join(unpackdir, 'package.json')))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_registry_alternate(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3406,13 +3434,11 @@ class NPMTest(FetcherTest):
         unpackdir = os.path.join(self.unpackdir, 'npm')
         self.assertTrue(os.path.exists(os.path.join(unpackdir, 'package.json')))
 
-    @skipIfNoNpm()
     def test_npm_version_latest_rejected(self):
         url = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=latest']
         with self.assertRaises(bb.fetch.ParameterError):
             bb.fetch.Fetch(url, self.d)
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_registry_invalid(self):
         urls = ['npm://registry.invalid.org;package=@savoirfairelinux/node-server-example;version=1.0.0'
@@ -3422,7 +3448,6 @@ class NPMTest(FetcherTest):
         with self.assertRaises(bb.fetch.FetchError):
             fetcher.download()
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_package_invalid(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/invalid;version=1.0.0'
@@ -3432,40 +3457,23 @@ class NPMTest(FetcherTest):
         with self.assertRaises(bb.fetch.FetchError):
             fetcher.download()
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_version_invalid(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example;version=invalid']
         with self.assertRaises(bb.fetch.ParameterError):
             fetcher = bb.fetch.Fetch(urls, self.d)
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_recipe_checksum(self):
         """A sha512sum param in SRC_URI is forwarded to the proxy and verified."""
-        import subprocess
-        from bb.fetch.npm import npm_integrity
-        result = subprocess.run(
-            ['npm', 'view', '--json', '@savoirfairelinux/node-server-example@1.0.0'],
-            capture_output=True, text=True)
-        if result.returncode != 0:
-            self.skipTest('npm view failed: %s' % result.stderr.strip())
-        try:
-            view = json.loads(result.stdout)
-        except json.JSONDecodeError:
-            self.skipTest('npm view returned invalid JSON')
-        integrity = view.get('dist', {}).get('integrity')
-        if not integrity:
-            self.skipTest('npm view response missing dist.integrity')
-        checksum_name, hexsum = npm_integrity(integrity)
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example'
-                ';version=1.0.0;%s=%s' % (checksum_name, hexsum)]
+                ';version=1.0.0;sha512sum=f2dd7d88cb9a129fbb97eb87a8b5103bab24f783420fd7587f8000a355a12bf7'
+                '83f1263230afc588123958b73e36bb241f63eaf08119aac5aa2a870bc4de9223']
         fetcher = bb.fetch.Fetch(urls, self.d)
         ud = fetcher.ud[fetcher.urls[0]]
         fetcher.download()
         self.assertTrue(os.path.exists(ud.localpath))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_bad_recipe_checksum_rejected(self):
         """A wrong sha512sum param in SRC_URI causes the fetch to fail."""
@@ -3475,7 +3483,6 @@ class NPMTest(FetcherTest):
         with self.assertRaises(bb.fetch.FetchError):
             fetcher.download()
 
-    @skipIfNoNpm()
     def test_npm_no_checksum_rejected(self):
         """A missing checksum in SRC_URI is rejected regardless of BB_STRICT_CHECKSUM.
 
@@ -3493,21 +3500,18 @@ class NPMTest(FetcherTest):
             with self.assertRaises(bb.fetch.MissingParameterError):
                 bb.fetch.Fetch(urls, self.d)
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_registry_none(self):
         urls = ['npm://;package=@savoirfairelinux/node-server-example;version=1.0.0']
         with self.assertRaises(bb.fetch.MalformedUrl):
             fetcher = bb.fetch.Fetch(urls, self.d)
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_package_none(self):
         urls = ['npm://registry.npmjs.org;version=1.0.0']
         with self.assertRaises(bb.fetch.MissingParameterError):
             fetcher = bb.fetch.Fetch(urls, self.d)
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npm_version_none(self):
         urls = ['npm://registry.npmjs.org;package=@savoirfairelinux/node-server-example']
@@ -3631,7 +3635,6 @@ class NPMTest(FetcherTest):
         with self.assertRaises(bb.fetch.NetworkAccess):
             fetcher.download()
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npmsw_no_network_with_tarball(self):
         # Fetch once to get a tarball
@@ -3715,7 +3718,6 @@ class NPMTest(FetcherTest):
         self.assertTrue(os.path.exists(localpath + '_bad-checksum_' + badsum))
         self.assertTrue(os.path.exists(localpath))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npmsw_premirrors(self):
         # Fetch once to get a tarball
@@ -3744,7 +3746,6 @@ class NPMTest(FetcherTest):
         fetcher.download()
         self.assertTrue(os.path.exists(ud.localpath))
 
-    @skipIfNoNpm()
     @skipIfNoNetwork()
     def test_npmsw_mirrors(self):
         # Fetch once to get a tarball
