@@ -49,6 +49,14 @@ double quote character::
    Unlike in Bourne shells, single quotes work identically to double
    quotes in all other ways. They do not suppress variable expansions.
 
+Booleans are also supported::
+
+   VARIABLE = True
+   VARIABLE = False
+
+Note the lack of quotes to declare these types of variables. ``True`` and
+``False`` are the only supported values for setting booleans.
+
 Modifying Existing Variables
 ----------------------------
 
@@ -68,7 +76,7 @@ cases where you might find you want to modify an existing variable:
 Changing a variable value can sometimes depend on how the value was
 originally assigned and also on the desired intent of the change. In
 particular, when you append a value to a variable that has a default
-value, the resulting value might not be what you expect. In this case,
+string value, the resulting value might not be what you expect. In this case,
 the value you provide might replace the value rather than append to the
 default value.
 
@@ -106,7 +114,7 @@ Outside of :ref:`functions <bitbake-user-manual/bitbake-user-manual-metadata:fun
 BitBake joins any line ending in
 a backslash character ("\\") with the following line before parsing
 statements. The most common use for the "\\" character is to split
-variable assignments over multiple lines, as in the following example::
+string variable assignments over multiple lines, as in the following example::
 
    FOO = "bar \
           baz \
@@ -172,6 +180,25 @@ assignment, ``BAR`` expands to the literal string "${FOO}" as long as
 
    BAR = "${FOO}"
 
+For booleans, expansion is **not** supported. For example, the following does
+not parse::
+
+   A = True
+   B = ${A}
+
+The following parses, but the resulting value of ``B`` will be the string
+``"True"``::
+
+   A = True
+   B = "${A}"
+
+.. note::
+
+   Note that ``B`` can still be parsed as a boolean with :ref:`d.getVar()
+   <bitbake-user-manual/bitbake-user-manual-metadata:Functions for Accessing
+   Datastore Variables>`, which returns a ``bool`` when a variable has the
+   string value ``"True"`` or ``"False"``.
+
 Immediate variable expansion (:=)
 ---------------------------------
 
@@ -192,6 +219,8 @@ preserved as is during (immediate)expansion. This is in contrast to GNU
 Make, where undefined variables expand to nothing. The variable ``C``
 contains "cvalappend" since ``${C}`` immediately expands to "cval".
 
+Like regular expansion (see above), expansion between booleans is not supported.
+
 Setting a default value (?=)
 ----------------------------
 
@@ -201,10 +230,12 @@ is undefined when the statement is parsed, but to leave the value alone
 if the variable has a value. Here is an example::
 
    A ?= "aval"
+   B ?= False
 
 If ``A`` is
 set at the time this statement is parsed, the variable retains its
 value. However, if ``A`` is not set, the variable is set to "aval".
+The same behavior applies to the boolean variable ``B``.
 
 .. note::
 
@@ -234,6 +265,8 @@ After parsing we will have::
    B = "y"
    C = "i"
    W = "i"
+
+The same logic applies to boolean variables.
 
 Appending and prepending non-override style will not substitute the weak
 default value, which means that after parsing::
@@ -275,6 +308,10 @@ examples::
 The variable :term:`B` contains "bval additionaldata" and ``C`` contains "test
 cval".
 
+.. warning::
+
+   This operator is not supported for boolean variables.
+
 .. _appending-and-prepending-without-spaces:
 
 Appending (.=) and Prepending (=.) Without Spaces
@@ -293,6 +330,10 @@ examples::
 
 The variable :term:`B` contains "bvaladditionaldata" and ``C`` contains
 "testcval".
+
+.. warning::
+
+   This operator is not supported for boolean variables.
 
 Appending and Prepending (Override Style Syntax)
 ------------------------------------------------
@@ -326,6 +367,10 @@ The variable ``D`` becomes "dvaladditional data".
 It is also possible to append and prepend to shell functions and
 BitBake-style Python functions. See the ":ref:`bitbake-user-manual/bitbake-user-manual-metadata:shell functions`" and ":ref:`bitbake-user-manual/bitbake-user-manual-metadata:bitbake-style python functions`"
 sections for examples.
+
+.. warning::
+
+   This operator is not supported for boolean variables.
 
 .. _removing-override-style-syntax:
 
@@ -377,6 +422,10 @@ expansion time.
    the output of ``bitbake -e`` may contain ":remove" before ":append",
    but the result will be removed string, because ":remove" is handled
    last.
+
+.. warning::
+
+   This operator is not supported for boolean variables.
 
 Override Style Operation Advantages
 -----------------------------------
@@ -442,7 +491,12 @@ The variable ``FOO`` has two flags:
 ``[a]`` and ``[b]``. The flags are immediately set to "abc" and "123",
 respectively. The ``[a]`` flag becomes "abc 456".
 
-No need exists to pre-define variable flags. You can simply start using
+Variable flags can also be booleans::
+
+   FOO[a] ?= True
+   FOO[b] = False
+
+Variable flags don't need to be pre-defined. You can simply start using
 them. One extremely common application is to attach some brief
 documentation to a BitBake variable as follows::
 
@@ -548,6 +602,15 @@ environment are preceded by "export".
 Among the variables commonly exported to the environment are ``CC`` and
 ``CFLAGS``, which are picked up by many build systems.
 
+.. note::
+
+   Exporting boolean variable is possible::
+
+      export VAR = True
+
+   Tasks will however see this environment variable as a string (``"True"`` or
+   ``"False"``).
+
 Conditional Syntax (Overrides)
 ==============================
 
@@ -569,6 +632,13 @@ variable.
    Overrides can only use lower-case characters, digits and dashes.
    In particular, colons are not permitted in override names as they are used to
    separate overrides from each other and from the variable name.
+
+.. note::
+
+   Boolean variables can be conditionally set using the mechanism described
+   below, but *cannot* be conditionally appended, prepended or have their
+   content removed as they don't support the ``:append``, ``:prepend`` and
+   ``:remove`` operators.
 
 -  *Selecting a Variable:* The :term:`OVERRIDES` variable is a
    colon-character-separated list that contains items for which you want
