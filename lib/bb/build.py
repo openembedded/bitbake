@@ -1043,7 +1043,7 @@ def tasksbetween(task_start, task_end, d):
     (and task_end has a dependency chain back to task_start).
     """
     outtasks = []
-    tasks = list(filter(lambda k: d.getBoolFlag(k, "task"), d.keys()))
+    tasks = d.getVar('__BBTASKS', False) or []
     def follow_chain(task, endtask, chain=None):
         if not chain:
             chain = []
