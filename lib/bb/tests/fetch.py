@@ -2541,7 +2541,7 @@ class GitShallowTest(FetcherTest):
         # using the original recipe URL and the premirror mapping
         self.d.setVar('BB_GIT_SHALLOW', True)
         self.d.setVar("DL_DIR", self.dldir)
-        self.d.setVar('BB_FETCH_PREMIRRORONLY', '1')
+        self.d.setVar('BB_FETCH_PREMIRRORONLY', True)
         self.d.setVar('BB_NO_NETWORK', True)
         self.d.setVar('BB_GENERATE_MIRROR_TARBALLS', False)
         self.d.setVar("PREMIRRORS", "git://.*/.* git://{0};protocol=file".format(premirror + "/git2/" + ud.host + ud.path.replace("/", ".")))
@@ -3289,7 +3289,7 @@ class NPMTest(FetcherTest):
 
         # Configure the premirror to be used
         self.d.setVar('PREMIRRORS', 'https?$://.*/.* file://%s/npm2' % mirrordir)
-        self.d.setVar('BB_FETCH_PREMIRRORONLY', '1')
+        self.d.setVar('BB_FETCH_PREMIRRORONLY', True)
 
         # Fetch again
         self.assertFalse(os.path.exists(ud.localpath))
@@ -3319,7 +3319,7 @@ class NPMTest(FetcherTest):
         mirrorfilename = os.path.join(mirrordir, os.path.basename(ud.localpath))
         os.replace(ud.localpath, mirrorfilename)
         self.d.setVar('PREMIRRORS', 'https?$://.*/.* file://%s' % mirrorfilename)
-        self.d.setVar('BB_FETCH_PREMIRRORONLY', '1')
+        self.d.setVar('BB_FETCH_PREMIRRORONLY', True)
         # Fetch again
         self.assertFalse(os.path.exists(ud.localpath))
         fetcher.download()
@@ -3728,7 +3728,7 @@ class NPMTest(FetcherTest):
         bb.utils.mkdirhier(mirrordir)
         os.replace(ud.localpath, os.path.join(mirrordir, os.path.basename(ud.localpath)))
         self.d.setVar('PREMIRRORS', 'https?$://.*/.* file://%s/' % mirrordir)
-        self.d.setVar('BB_FETCH_PREMIRRORONLY', '1')
+        self.d.setVar('BB_FETCH_PREMIRRORONLY', True)
         # Fetch again
         self.assertFalse(os.path.exists(ud.localpath))
         swfile = self.create_shrinkwrap_file({
@@ -3897,7 +3897,7 @@ class FetchPremirroronlyLocalTest(FetcherTest):
         self.reponame = "bitbake"
         self.gitdir = os.path.join(self.tempdir, "git", self.reponame)
         self.recipe_url = "git://git.fake.repo/bitbake;branch=master;protocol=https"
-        self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
+        self.d.setVar("BB_FETCH_PREMIRRORONLY", True)
         self.d.setVar("BB_NO_NETWORK", True)
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
         self.mirrorname = "git2_git.fake.repo.bitbake.tar.gz"
@@ -3981,7 +3981,7 @@ class FetchPremirroronlyNetworkTest(FetcherTest):
         self.gitdir = os.path.join(self.tempdir, "git", "{}.git".format(self.reponame))
         self.giturl = "https://git.yoctoproject.org/fstests"
         self.recipe_url = "git://git.yoctoproject.org/fstests;protocol=https;branch=master"
-        self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
+        self.d.setVar("BB_FETCH_PREMIRRORONLY", True)
         self.d.setVar("BB_NO_NETWORK", False)
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
 
@@ -4048,7 +4048,7 @@ class FetchPremirroronlyMercurialTest(FetcherTest):
     def test_premirror_mercurial(self):
         self.fetch_and_create_tarball()
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
-        self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
+        self.d.setVar("BB_FETCH_PREMIRRORONLY", True)
         self.d.setVar("BB_NO_NETWORK", True)
         fetcher = bb.fetch.Fetch([self.recipe_url], self.d)
         fetcher.download()
@@ -4062,7 +4062,7 @@ class FetchPremirroronlyBrokenTarball(FetcherTest):
         self.reponame = "bitbake"
         self.gitdir = os.path.join(self.tempdir, "git", self.reponame)
         self.recipe_url = "git://git.fake.repo/bitbake;protocol=https;branch=master"
-        self.d.setVar("BB_FETCH_PREMIRRORONLY", "1")
+        self.d.setVar("BB_FETCH_PREMIRRORONLY", True)
         self.d.setVar("BB_NO_NETWORK", True)
         self.d.setVar("PREMIRRORS", self.recipe_url + " " + "file://{}".format(self.mirrordir) + " \n")
         self.mirrorname = "git2_git.fake.repo.bitbake.tar.gz"
