@@ -448,6 +448,25 @@ def _print_rename_error(var, loginfo, renamedvars, fullvar=None):
     else:
         bb.erroronce('Variable %s has been renamed to %s%s' % (var, renameinfo, info))
 
+def _keylist(d, deleted, overrides):
+    klist = set()
+    for key in d:
+        if key in ["_data"]:
+            continue
+        if key in deleted:
+            continue
+        if key in overrides:
+            continue
+        if not d[key]:
+            deleted.add(key)
+            continue
+        klist.add(key)
+
+    if "_data" in d:
+        klist |= _keylist(d["_data"], deleted, overrides)
+
+    return klist
+
 class DataSmart(MutableMapping):
     def __init__(self):
         self.dict = {}
@@ -1131,24 +1150,6 @@ class DataSmart(MutableMapping):
     def __iter__(self):
         deleted = set()
         overrides = set()
-        def keylist(d):        
-            klist = set()
-            for key in d:
-                if key in ["_data"]:
-                    continue
-                if key in deleted:
-                    continue
-                if key in overrides:
-                    continue
-                if not d[key]:
-                    deleted.add(key)
-                    continue
-                klist.add(key)
-
-            if "_data" in d:
-                klist |= keylist(d["_data"])
-
-            return klist
 
         self.need_overrides()
         for var in self.overridedata:
@@ -1159,7 +1160,7 @@ class DataSmart(MutableMapping):
                     if set(o.split(":")).issubset(self.overridesset):
                         overrides.add(var)
 
-        for k in keylist(self.dict):
+        for k in _keylist(self.dict, deleted, overrides):
              yield k
 
         for k in overrides:
