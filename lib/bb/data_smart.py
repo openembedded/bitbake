@@ -498,7 +498,7 @@ class DataSmart(MutableMapping):
     def expandWithRefs(self, s, varname):
 
         if not isinstance(s, str): # sanity check
-            return VariableParse(varname, self, s, s)
+            return VariableParse(varname, None, s, s)
 
         varparse = VariableParse(varname, self, s)
 
@@ -526,6 +526,9 @@ class DataSmart(MutableMapping):
                 raise ExpansionError(varname, s, exc).with_traceback(tb) from exc
 
         varparse.value = s
+        # Drop the datastore reference: varparse ends up in self.expand_cache
+        # and keeping it would create a reference cycle
+        varparse.d = None
 
         return varparse
 
