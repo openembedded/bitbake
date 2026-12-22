@@ -2122,6 +2122,9 @@ def load_plugins(logger, plugins, pluginpath):
             plugin = load_plugin(name)
             if hasattr(plugin, 'plugin_init'):
                 obj = plugin.plugin_init(plugins)
+                if isinstance(obj, (list, tuple)):
+                    plugins.extend(obj)
+                    continue
                 plugins.append(obj or plugin)
             else:
                 plugins.append(plugin)
