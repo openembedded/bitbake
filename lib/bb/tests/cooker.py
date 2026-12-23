@@ -8,14 +8,50 @@
 
 import unittest
 import contextlib
+import io
 import os
 import subprocess
 import sys
 import tempfile
 import time
-import bb, bb.cooker
+import bb, bb.cooker, bb.tinfoil
 import re
 import logging
+from unittest.mock import Mock
+
+
+class TinfoilLoggingTests(unittest.TestCase):
+    def test_server_log_records_respect_logger_level(self):
+        output = io.StringIO()
+        logger = logging.getLogger("BitBake.TinfoilLoggingTests")
+        previous_level, previous_propagate = logger.level, logger.propagate
+        handler = logging.StreamHandler(output)
+        logger.addHandler(handler)
+        logger.propagate = False
+        self.addCleanup(logger.removeHandler, handler)
+        self.addCleanup(logger.setLevel, previous_level)
+        self.addCleanup(setattr, logger, "propagate", previous_propagate)
+        tinfoil = bb.tinfoil.Tinfoil.__new__(bb.tinfoil.Tinfoil)
+        tinfoil.logger = logger
+        tinfoil.server_connection = Mock()
+        tinfoil.server_connection.connection.runCommand.return_value = (None, None)
+
+        def run_with_level(level):
+            logger.setLevel(level)
+            records = []
+            for record_level, message in ((logging.WARNING, "warning"), (logging.ERROR, "error")):
+                record = logging.LogRecord("BitBake", record_level, "", 0, message, (), None)
+                record.taskpid = 0
+                records.append(record)
+            tinfoil.wait_event = Mock(side_effect=records + [None])
+            tinfoil.run_command("test")
+            value = output.getvalue()
+            output.seek(0)
+            output.truncate()
+            return value
+
+        self.assertEqual(run_with_level(logging.ERROR), "error\n")
+        self.assertEqual(run_with_level(logging.INFO), "warning\nerror\n")
 
 
 class _BitbakeSubprocessTestCase(unittest.TestCase):

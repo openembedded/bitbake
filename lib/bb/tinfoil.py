@@ -116,7 +116,7 @@ def wait_for(f):
                                 result = False
                                 break
                             if isinstance(event, logging.LogRecord):
-                                if event.taskpid == 0 or event.levelno > logging.INFO:
+                                if (event.taskpid == 0 or event.levelno > logging.INFO) and self.logger.isEnabledFor(event.levelno):
                                     self.logger.handle(event)
                                 continue
                             if isinstance(event, bb.event.NoProvider):
@@ -606,7 +606,7 @@ class Tinfoil:
                 if not event:
                     break
                 if isinstance(event, logging.LogRecord):
-                    if event.taskpid == 0 or event.levelno > logging.INFO:
+                    if (event.taskpid == 0 or event.levelno > logging.INFO) and self.logger.isEnabledFor(event.levelno):
                         self.logger.handle(event)
         if result[1]:
             raise TinfoilCommandFailed(result[1])
@@ -963,7 +963,7 @@ class Tinfoil:
                                 result = False
                                 break
                             if isinstance(event, logging.LogRecord):
-                                if event.taskpid == 0 or event.levelno > logging.INFO:
+                                if (event.taskpid == 0 or event.levelno > logging.INFO) and self.logger.isEnabledFor(event.levelno):
                                     self.logger.handle(event)
                                 continue
                             if isinstance(event, bb.event.NoProvider):
